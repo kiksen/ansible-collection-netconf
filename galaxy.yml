@@ -16,7 +16,6 @@ tags:
   - iosxe
 dependencies:
   ansible.netcommon: ">=8.0.0"
-  cisco.ios: ">=11.0.0"
 repository: https://github.com/kiksen/ansible-collection-netconf
 documentation: https://github.com/kiksen/ansible-collection-netconf#readme
 homepage: https://github.com/kiksen/ansible-collection-netconf
