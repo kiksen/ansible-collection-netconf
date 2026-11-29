@@ -1,0 +1,43 @@
+- name: Read the full running config per NETCONF
+  hosts: all
+  gather_facts: false
+
+  vars:
+    dump: ""  # -e dump=<name> writes the XML to xml_example/<name>.xml
+
+  tasks:
+    - name: Read the full config from the Cisco-native model
+      ansible.netcommon.netconf_get:
+        source: running
+        display: xml
+        filter: |
+          <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native"/>
+      register: result
+
+    - name: Format the XML
+      ansible.builtin.command:
+        cmd: xmllint --format -
+        stdin: "{{ result.stdout }}"
+      register: pretty
+      changed_when: false
+      delegate_to: localhost
+
+    - name: Show the XML
+      ansible.builtin.debug:
+        msg: "{{ pretty.stdout_lines }}"
+
+    - name: Create the directory xml_example
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../xml_example"
+        state: directory
+        mode: "0755"
+      when: dump | length > 0
+      delegate_to: localhost
+
+    - name: Write the XML to the xml_example directory
+      ansible.builtin.copy:
+        content: "{{ pretty.stdout }}"
+        dest: "{{ playbook_dir }}/../xml_example/{{ dump | basename }}.xml"
+        mode: "0644"
+      when: dump | length > 0
+      delegate_to: localhost

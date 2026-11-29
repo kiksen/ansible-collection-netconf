@@ -1,0 +1,36 @@
+---
+- name: Replace a standard ACL per NETCONF
+  hosts: all
+  gather_facts: false
+
+
+  tasks:
+    - name: mgmt acl
+      import_role:
+        name: kiksen.netconf.system_acl
+      vars:
+        system_acl_name: mgmt
+        system_acl_rules:
+          - address: 192.168.178.0
+            wildcard: 0.0.0.255
+          - address: 10.10.10.0
+            wildcard: 0.0.0.255
+          - address: 20.0.0.0
+            wildcard: 0.0.0.255
+          # - action: deny
+          #   address: any
+
+
+    - name: mgmt hugo
+      import_role:
+        name: kiksen.netconf.system_acl
+      vars:
+        system_acl_name: hugo
+        system_acl_rules:
+          - address: 40.10.10.0
+            wildcard: 0.0.0.255
+          - address: 20.0.0.0
+            wildcard: 0.0.0.255
+          # - action: deny
+          #   address: any
+

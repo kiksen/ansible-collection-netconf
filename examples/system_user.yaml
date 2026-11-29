@@ -1,0 +1,17 @@
+---
+- name: Replace all local users per NETCONF
+  hosts: all
+  gather_facts: false
+
+  vars:
+    # Per user either password (plain text) or secret (hash). Every user that is not in this list is removed. Keep the passwords in an Ansible Vault.
+    # The connection user (ansible_user) must be in the list.
+    system_user_users:
+      - name: test
+        password: test
+      - name: hugo
+        password: evenmoresecret123545
+        privilege: 15
+
+  roles:
+    - role: kiksen.netconf.system_user

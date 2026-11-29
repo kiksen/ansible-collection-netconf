@@ -1,0 +1,19 @@
+---
+- name: Configure SNMPv3 only per NETCONF
+  hosts: all
+  gather_facts: false
+
+  vars:
+    system_snmp_group: GRP
+    system_snmp_view: V3VIEW
+    system_snmp_acl: MGMT
+    system_snmp_users:
+      - name: snmp_cisco
+        auth_password: "{{ lookup('ansible.builtin.env', 'SNMP_AUTH_PASSWORD') }}"
+        priv_password: "{{ lookup('ansible.builtin.env', 'SNMP_PRIV_PASSWORD') }}"
+    system_snmp_hosts:
+      - address: 10.10.10.50
+        user: snmp_cisco
+
+  roles:
+    - role: kiksen.netconf.system_snmp
