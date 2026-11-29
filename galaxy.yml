@@ -1,14 +1,13 @@
 ---
 namespace: kiksen
 name: netconf
-version: 0.1.5
+version: 0.1.7
 readme: README.md
 authors:
   - Christian Knoblauch
 description: Roles and filters to configure Cisco IOS-XE switches per NETCONF (Cisco-IOS-XE-native)
 license:
   - MIT
-license_file: LICENSE
 tags:
   - cisco
   - networking
