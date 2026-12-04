@@ -8,6 +8,9 @@ The only parameter is the optional capability check.
 | --- | --- | --- | --- | --- |
 | `system_facts_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
+Requirements: the Python package `xmltodict` on the controller and the collection `ansible.utils`.
+An element without a value is `null` in the result (not an empty string); use `default('', true)` in text.
+
 Return values (set with set_fact):
 
 system_facts_hostname (str): hostname from the native model.

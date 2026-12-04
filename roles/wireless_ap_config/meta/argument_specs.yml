@@ -1,0 +1,63 @@
+---
+argument_specs:
+  main:
+    short_description: Configure one access point per NETCONF (policy tag, site tag, RF tag and name)
+    description:
+      - Writes the three tags and, if given, the name of one access point. All other access points stay as they are.
+      - The AP is given by its MAC address, or by its name or serial number if it is joined. Give exactly one.
+      - The tag assignment is configuration and is stored for a MAC even if the AP is not joined. It applies when the AP joins.
+      - A name or serial number only exists for a joined AP. If it is not found the role fails before it writes anything.
+      - The controller accepts tag names that do not exist and the role does not check them. Check them in the play with wireless_facts.
+      - With the operation merge only the three tags (and the name, if given) are written, an AP name that is not given stays.
+      - With the operation replace the whole entry equals the template afterwards, so a name that is not given is removed.
+    options:
+      wireless_ap_config_policy_tag:
+        type: str
+        required: true
+        description: Name of the policy tag.
+      wireless_ap_config_site_tag:
+        type: str
+        required: true
+        description: Name of the site tag.
+      wireless_ap_config_rf_tag:
+        type: str
+        required: true
+        description: Name of the RF tag.
+      wireless_ap_config_find_mac:
+        type: str
+        required: false
+        description: MAC address of the AP (aa:bb:cc:dd:ee:ff, aabb.ccdd.eeff or aa-bb-cc-dd-ee-ff).
+      wireless_ap_config_find_name:
+        type: str
+        required: false
+        description: Name of the AP. The AP must be joined.
+      wireless_ap_config_find_serial:
+        type: str
+        required: false
+        description: Serial number of the AP. The AP must be joined.
+      wireless_ap_config_ap_name:
+        type: str
+        required: false
+        description: >-
+          New name of the AP, 1 to 32 printable ASCII characters without a space. Without a value the name is not written,
+          with merge an existing name stays, with replace it is removed.
+      wireless_ap_config_operation:
+        type: str
+        required: false
+        default: merge
+        choices:
+          - merge
+          - replace
+        description: merge writes only the three tags, replace makes the whole entry of the AP equal to the template.
+      wireless_ap_config_require_joined:
+        type: bool
+        required: false
+        default: false
+        description: Fail if the AP is not joined, also when it is given by MAC.
+      wireless_ap_config_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

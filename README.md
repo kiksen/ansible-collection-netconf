@@ -43,7 +43,8 @@ collections:
 ansible-galaxy collection install -r requirements.yml
 ```
 
-The controller needs the Python package `ncclient` (plus `lxml` for the `port_facts` filter).
+The controller needs the Python package `ncclient` (plus `lxml` for the `port_facts` filter and `xmltodict` for the roles
+that parse XML replies, `netaddr` for the MAC handling of `wireless_ap_facts`). The collection `ansible.utils` is installed as a dependency.
 
 ## Content - Port roles
 
@@ -95,6 +96,8 @@ The `*_facts` roles return their data in `<role>_*` variables.
 | `kiksen.netconf.wireless_rf_tag` | Replace or remove one RF tag, other RF tags stay |
 | `kiksen.netconf.wireless_ap_join_profile` | Replace or remove one AP join profile, other AP join profiles stay |
 | `kiksen.netconf.wireless_facts` | Read the names of the policy, site and RF tags, AP, flex and policy profiles (to check that they exist) |
+| `kiksen.netconf.wireless_ap_facts` | Read one access point (found by MAC, name, serial number or Ethernet MAC), never all |
+| `kiksen.netconf.wireless_ap_config` | Configure one access point: policy tag, site tag, RF tag and name (merge or replace) |
 
 Every role has its own `README.md` in `roles/<name>/` and a `meta/argument_specs.yml`
 (`ansible-doc -t role kiksen.netconf.port_access`) with parameters and return values.

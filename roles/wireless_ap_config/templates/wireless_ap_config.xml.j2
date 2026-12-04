@@ -1,0 +1,23 @@
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <ap-cfg-data xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-wireless-ap-cfg">
+    <ap-tags>
+      <ap-tag{% if wireless_ap_config_operation == 'replace' %} nc:operation="replace"{% endif %}>
+        <ap-mac>{{ wireless_ap_facts_mac }}</ap-mac>
+        <policy-tag>{{ wireless_ap_config_policy_tag }}</policy-tag>
+        <site-tag>{{ wireless_ap_config_site_tag }}</site-tag>
+        <rf-tag>{{ wireless_ap_config_rf_tag }}</rf-tag>
+{% if wireless_ap_config_ap_name | default('', true) | length > 0 %}
+        <ap-name>{{ wireless_ap_config_ap_name }}</ap-name>
+{% endif %}
+{#
+  NOTE FOR AGENTS: the commented-out items below are intentionally kept as reference for later use.
+  Do not delete them.
+
+  <priming-profile>..</priming-profile>
+  <wat-profile-name>..</wat-profile-name>
+  <priority>..</priority>
+#}
+      </ap-tag>
+    </ap-tags>
+  </ap-cfg-data>
+</config>

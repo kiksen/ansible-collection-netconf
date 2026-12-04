@@ -1,0 +1,22 @@
+---
+- name: Read one access point
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    # Give exactly one: wireless_ap_facts_find_mac, _find_name, _find_serial or _find_ethernet_mac.
+    - name: Read the AP
+      ansible.builtin.import_role:
+        name: kiksen.netconf.wireless_ap_facts
+      vars:
+        wireless_ap_facts_find_mac: aa:bb:cc:00:00:01
+
+    - name: Show the AP
+      ansible.builtin.debug:
+        msg:
+          found: "{{ wireless_ap_facts_found }}"
+          mac: "{{ wireless_ap_facts_mac }}"
+          name: "{{ wireless_ap_facts_name }}"
+          serial: "{{ wireless_ap_facts_serial }}"
+          tags: "{{ wireless_ap_facts_policy_tag }} / {{ wireless_ap_facts_site_tag }} / {{ wireless_ap_facts_rf_tag }}"
+          static_tags: "{{ wireless_ap_facts_static_tags }}"

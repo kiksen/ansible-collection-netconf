@@ -1,0 +1,127 @@
+---
+# Reads ONE access point. The AP is found by MAC, name, serial number or Ethernet MAC. A name, serial number
+# and Ethernet MAC exist only for joined APs. An AP that is not joined is not an error: wireless_ap_facts_found
+# is false. All reads are filtered, so the controller never returns the list of all APs.
+# The reply is read as XML and turned into dicts with ansible.utils.from_xml (needs the Python package xmltodict).
+- name: Fail unless exactly one way to find the AP is given
+  ansible.builtin.assert:
+    that: >-
+      [wireless_ap_facts_find_mac, wireless_ap_facts_find_name, wireless_ap_facts_find_serial,
+      wireless_ap_facts_find_ethernet_mac] | select | list | length == 1
+    fail_msg: Give exactly one of wireless_ap_facts_find_mac, _find_name, _find_serial and _find_ethernet_mac.
+    quiet: true
+
+# ansible.utils.macaddr (needs the Python package netaddr) accepts aa:bb:cc:dd:ee:ff, aabb.ccdd.eeff, aa-bb-cc-dd-ee-ff
+# and aabbccddeeff. Without a query it returns nothing for a value that is not a MAC address, that is checked first.
+# With the query linux it returns aa:bb:cc:dd:ee:ff (lower case, colons, zero padded) as the YANG model wants it.
+- name: Normalize the MAC addresses
+  ansible.builtin.set_fact:
+    wireless_ap_facts_mac_normalized: "{{ (wireless_ap_facts_find_mac | string | ansible.utils.macaddr('linux')) if wireless_ap_facts_mac_valid else '' }}"
+    wireless_ap_facts_ethernet_mac_normalized: >-
+      {{ (wireless_ap_facts_find_ethernet_mac | string | ansible.utils.macaddr('linux')) if wireless_ap_facts_eth_valid else '' }}
+  vars:
+    wireless_ap_facts_mac_valid: "{{ (wireless_ap_facts_find_mac | default('', true) | string | ansible.utils.macaddr) | default('', true) | length > 0 }}"
+    wireless_ap_facts_eth_valid: >-
+      {{ (wireless_ap_facts_find_ethernet_mac | default('', true) | string | ansible.utils.macaddr) | default('', true) | length > 0 }}
+
+- name: Fail if a given MAC address is not valid
+  ansible.builtin.assert:
+    that:
+      - not wireless_ap_facts_find_mac or wireless_ap_facts_mac_normalized | length > 0
+      - not wireless_ap_facts_find_ethernet_mac or wireless_ap_facts_ethernet_mac_normalized | length > 0
+    fail_msg: The MAC address is not valid. Use aa:bb:cc:dd:ee:ff, aabb.ccdd.eeff or aa-bb-cc-dd-ee-ff.
+    quiet: true
+
+# Operational data, no source: this is a <get>, not a <get-config>. A subtree filter with a key (content match)
+# returns only the matching entry.
+- name: Look up the AP by name
+  ansible.netcommon.netconf_get:
+    display: xml
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter_name.xml.j2') }}"
+  register: wireless_ap_facts_name_result
+  when: wireless_ap_facts_find_name | default('', true) | length > 0
+
+- name: Look up the AP by Ethernet MAC
+  ansible.netcommon.netconf_get:
+    display: xml
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter_ethernet.xml.j2') }}"
+  register: wireless_ap_facts_ethernet_result
+  when: wireless_ap_facts_find_ethernet_mac | default('', true) | length > 0
+
+- name: Look up the AP by serial number
+  ansible.netcommon.netconf_get:
+    display: xml
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter_serial.xml.j2') }}"
+  register: wireless_ap_facts_serial_result
+  when: wireless_ap_facts_find_serial | default('', true) | length > 0
+
+# A lookup that found nothing returns no entry. The MAC of the AP is then empty.
+- name: Set the MAC of the AP
+  ansible.builtin.set_fact:
+    wireless_ap_facts_wtp_mac: >-
+      {{ wireless_ap_facts_mac_normalized or wireless_ap_facts_name_lookup_mac
+      or wireless_ap_facts_ethernet_lookup_mac or wireless_ap_facts_serial_lookup_mac }}
+  vars:
+    wireless_ap_facts_name_data: >-
+      {{ ((wireless_ap_facts_name_result.stdout | default('<data/>') | ansible.utils.from_xml).get('data') or {})
+        .get('access-point-oper-data') or {} }}
+    wireless_ap_facts_ethernet_data: >-
+      {{ ((wireless_ap_facts_ethernet_result.stdout | default('<data/>') | ansible.utils.from_xml).get('data') or {})
+        .get('access-point-oper-data') or {} }}
+    wireless_ap_facts_serial_data: >-
+      {{ ((wireless_ap_facts_serial_result.stdout | default('<data/>') | ansible.utils.from_xml).get('data') or {})
+        .get('access-point-oper-data') or {} }}
+    wireless_ap_facts_name_lookup_mac: "{{ (wireless_ap_facts_name_data.get('ap-name-mac-map') or {}).get('wtp-mac') or '' }}"
+    wireless_ap_facts_ethernet_lookup_mac: "{{ (wireless_ap_facts_ethernet_data.get('ethernet-mac-wtp-mac-map') or {}).get('wtp-mac') or '' }}"
+    wireless_ap_facts_serial_lookup_mac: "{{ (wireless_ap_facts_serial_data.get('capwap-data') or {}).get('wtp-mac') or '' }}"
+
+- name: Read the AP
+  ansible.netcommon.netconf_get:
+    display: xml
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter_ap.xml.j2') }}"
+  register: wireless_ap_facts_ap_result
+  when: wireless_ap_facts_wtp_mac | length > 0
+
+# The static tag assignment is configuration. It exists for a MAC even if the AP never joined.
+- name: Read the static tags of the AP
+  ansible.netcommon.netconf_get:
+    source: running
+    display: xml
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter_static.xml.j2') }}"
+  register: wireless_ap_facts_static_result
+  when: wireless_ap_facts_wtp_mac | length > 0
+
+# xmltodict returns nothing for an empty element and no entry for an AP that is not joined.
+- name: Build the AP facts
+  ansible.builtin.set_fact:
+    wireless_ap_facts_found: "{{ wireless_ap_facts_ap | length > 0 }}"
+    wireless_ap_facts_mac: "{{ wireless_ap_facts_wtp_mac or none }}"
+    wireless_ap_facts_name: "{{ wireless_ap_facts_ap.get('name') }}"
+    wireless_ap_facts_ip: "{{ wireless_ap_facts_ap.get('ip-addr') }}"
+    wireless_ap_facts_serial: "{{ wireless_ap_facts_board.get('wtp-serial-num') }}"
+    wireless_ap_facts_ethernet_mac: "{{ wireless_ap_facts_board.get('wtp-enet-mac') }}"
+    wireless_ap_facts_admin_state: "{{ (wireless_ap_facts_ap.get('ap-state') or {}).get('ap-admin-state') }}"
+    wireless_ap_facts_operation_state: "{{ (wireless_ap_facts_ap.get('ap-state') or {}).get('ap-operation-state') }}"
+    wireless_ap_facts_tag_source: "{{ wireless_ap_facts_tags.get('tag-source') }}"
+    wireless_ap_facts_misconfigured: "{{ wireless_ap_facts_tags.get('is-ap-misconfigured') | default('false', true) | bool }}"
+    wireless_ap_facts_policy_tag: "{{ wireless_ap_facts_resolved.get('resolved-policy-tag') }}"
+    wireless_ap_facts_site_tag: "{{ wireless_ap_facts_resolved.get('resolved-site-tag') }}"
+    wireless_ap_facts_rf_tag: "{{ wireless_ap_facts_resolved.get('resolved-rf-tag') }}"
+    wireless_ap_facts_ap_profile: "{{ (wireless_ap_facts_tags.get('site-tag') or {}).get('ap-profile') }}"
+    wireless_ap_facts_flex_profile: "{{ (wireless_ap_facts_tags.get('site-tag') or {}).get('flex-profile') }}"
+    wireless_ap_facts_static_tags: >-
+      {{ {'policy_tag': wireless_ap_facts_static.get('policy-tag'), 'site_tag': wireless_ap_facts_static.get('site-tag'),
+      'rf_tag': wireless_ap_facts_static.get('rf-tag'), 'name': wireless_ap_facts_static.get('ap-name')} if wireless_ap_facts_static else {} }}
+  vars:
+    wireless_ap_facts_oper_data: >-
+      {{ ((wireless_ap_facts_ap_result.stdout | default('<data/>') | ansible.utils.from_xml).get('data') or {})
+        .get('access-point-oper-data') or {} }}
+    wireless_ap_facts_ap: "{{ wireless_ap_facts_oper_data.get('capwap-data') or {} }}"
+    wireless_ap_facts_board: >-
+      {{ (((wireless_ap_facts_ap.get('device-detail') or {}).get('static-info') or {}).get('board-data')) or {} }}
+    wireless_ap_facts_tags: "{{ wireless_ap_facts_ap.get('tag-info') or {} }}"
+    wireless_ap_facts_resolved: "{{ wireless_ap_facts_tags.get('resolved-tag-info') or {} }}"
+    wireless_ap_facts_static_data: >-
+      {{ ((wireless_ap_facts_static_result.stdout | default('<data/>') | ansible.utils.from_xml).get('data') or {})
+        .get('ap-cfg-data') or {} }}
+    wireless_ap_facts_static: "{{ (wireless_ap_facts_static_data.get('ap-tags') or {}).get('ap-tag') or {} }}"

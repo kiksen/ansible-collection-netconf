@@ -1,0 +1,52 @@
+---
+- name: Fail unless exactly one way to find the AP is given
+  ansible.builtin.assert:
+    that: "[wireless_ap_config_find_mac, wireless_ap_config_find_name, wireless_ap_config_find_serial] | select | list | length == 1"
+    fail_msg: Give exactly one of wireless_ap_config_find_mac, wireless_ap_config_find_name and wireless_ap_config_find_serial.
+    quiet: true
+
+- name: Fail if the AP name is not valid
+  ansible.builtin.assert:
+    that: wireless_ap_config_ap_name is match('^[!-~]{1,32}$')
+    fail_msg: The AP name must have 1 to 32 printable ASCII characters and no space.
+    quiet: true
+  when: wireless_ap_config_ap_name | default('', true) | length > 0
+
+# 1. Find the AP. The MAC is normalized and a name or serial number is resolved to the MAC (joined APs only).
+#    The static tag assignment itself is configuration and works for a MAC without a joined AP.
+- name: Find the AP
+  ansible.builtin.include_role:
+    name: kiksen.netconf.wireless_ap_facts
+  vars:
+    wireless_ap_facts_find_mac: "{{ wireless_ap_config_find_mac }}"
+    wireless_ap_facts_find_name: "{{ wireless_ap_config_find_name }}"
+    wireless_ap_facts_find_serial: "{{ wireless_ap_config_find_serial }}"
+
+- name: Fail if the AP given by name or serial number is not joined
+  ansible.builtin.assert:
+    that: wireless_ap_facts_found
+    fail_msg: >-
+      The AP {{ wireless_ap_config_find_name | default(wireless_ap_config_find_serial, true) }} is not joined to the controller,
+      so its MAC is unknown. Give the MAC address with wireless_ap_config_find_mac. Nothing was written.
+    quiet: true
+  when: wireless_ap_config_find_mac | default('', true) | length == 0
+
+- name: Fail if the AP is not joined and the role requires it
+  ansible.builtin.assert:
+    that: wireless_ap_facts_found
+    fail_msg: The AP {{ wireless_ap_facts_mac }} is not joined to the controller. Nothing was written.
+    quiet: true
+  when: wireless_ap_config_require_joined
+
+# 2. Write (the name too, if given). The play checks the tag names (see the README).
+# get_filter limits the module's before/after get-config to this one AP.
+- name: "Write the tags of the AP with edit-config on {{ wireless_ap_facts_mac }}"
+  ansible.netcommon.netconf_config:
+    target: running
+    get_filter: "{{ lookup('ansible.builtin.template', 'get_filter.xml.j2') }}"
+    content: "{{ lookup('ansible.builtin.template', 'wireless_ap_config.xml.j2') }}"
+  register: wireless_ap_config_edit_result
+  retries: 5
+  delay: 5
+  until: wireless_ap_config_edit_result is not failed or 'locked' not in (wireless_ap_config_edit_result.msg | default(''))
+  notify: netconf save config

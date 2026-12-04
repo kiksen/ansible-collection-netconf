@@ -4,23 +4,23 @@
 #   2. capability_facts_check is true (started by another role): check capability_facts_required against
 #      capability_facts_modules. Without a facts run, or with an empty list, this role does nothing.
 
-# One read of the monitoring model. display json avoids a parser.
+# One read of the monitoring model. display xml returns text, ansible.utils.from_xml (needs xmltodict) turns it into dicts.
 # The hello capabilities do not list every model (the wireless models are missing),
 # the schema list does, so the module names of both are merged.
 - name: Read the NETCONF capabilities and schemas
   ansible.netcommon.netconf_get:
-    display: json
+    display: xml
     filter: "{{ lookup('ansible.builtin.template', 'get_filter.xml.j2') }}"
   register: capability_facts_read_result
   when: not capability_facts_check
 
-# The converter returns a string or dict for one entry and a list for several, so the values are normalized.
+# xmltodict returns a string or dict for one entry and a list for several, so the values are normalized.
 - name: Store the capabilities
   ansible.builtin.set_fact:
     capability_facts_uris: "{{ [capability_facts_items] if capability_facts_items is string else capability_facts_items }}"
     capability_facts_modules: "{{ (capability_facts_capability_modules + capability_facts_schema_modules) | unique | sort }}"
   vars:
-    capability_facts_state: "{{ capability_facts_read_result.output['data']['netconf-state'] }}"
+    capability_facts_state: "{{ (capability_facts_read_result.stdout | ansible.utils.from_xml)['data']['netconf-state'] }}"
     capability_facts_items: "{{ capability_facts_state['capabilities']['capability'] }}"
     capability_facts_raw_schemas: "{{ capability_facts_state['schemas']['schema'] }}"
     capability_facts_schemas: "{{ [capability_facts_raw_schemas] if capability_facts_raw_schemas is mapping else capability_facts_raw_schemas }}"

@@ -1,0 +1,15 @@
+---
+repos:
+  - repo: local
+    hooks:
+      - id: ansible-lint
+        name: ansible-lint
+        entry: uv run ansible-lint --fix
+        language: system
+        pass_filenames: false
+#        files: \.(ya?ml)$
+
+#  - repo: https://github.com/ansible/ansible-lint
+#    rev: v26.11.1
+#    hooks:
+#      - id: ansible-lint

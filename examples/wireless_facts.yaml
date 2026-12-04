@@ -17,3 +17,14 @@
           ap_profiles: "{{ wireless_facts_ap_profiles }}"
           policy_tags: "{{ wireless_facts_policy_tags }}"
           policy_profiles: "{{ wireless_facts_policy_profiles }}"
+
+    - ansible.builtin.set_fact:
+        data: "{{ (wireless_facts_wlan_result.output | ansible.utils.from_xml).data }}"
+
+    - name: Out1
+      ansible.builtin.debug:
+        msg: "{{ data }}"
+
+    - name: Output
+      ansible.builtin.debug:
+        msg: "{{ data['wlan-cfg-data']['wlan-policies']['wlan-policy'] | selectattr('policy-profile-name', 'match', '^PP-') }}"

@@ -18,7 +18,7 @@
       ansible.builtin.debug:
         msg: >-
           {{ item['dev-name'] | default('') }}: {{ item['hw-description'] | default('') }},
-          pid={{ item['part-number'] | default('') }}, sn={{ item['serial-number'] | default('') }}
+          pid={{ item['part-number'] | default('', true) }}, sn={{ item['serial-number'] | default('', true) }}
       loop: "{{ system_facts_inventory }}"
       loop_control:
         label: "{{ item['dev-name'] | default(item['hw-type'] | default('')) }}"
@@ -27,7 +27,7 @@
       ansible.builtin.debug:
         msg: >-
           Switch {{ item['chassis-number'] }}: {{ item.role }}, {{ item['node-state'] }},
-          priority={{ item.priority }}, mac={{ item['mac-address'] }}, sn={{ item['serial-number'] }}
+          priority={{ item.priority }}, mac={{ item['mac-address'] | default('', true) }}, sn={{ item['serial-number'] | default('', true) }}
       loop: "{{ system_facts_stack_members }}"
       loop_control:
         label: "{{ item['chassis-number'] }}"

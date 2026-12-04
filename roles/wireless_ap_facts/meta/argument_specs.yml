@@ -1,0 +1,52 @@
+---
+argument_specs:
+  main:
+    short_description: Read one access point per NETCONF
+    description:
+      - Reads exactly one access point, never all of them. Give exactly one of find_mac, find_name, find_serial and find_ethernet_mac.
+      - A name, a serial number and an Ethernet MAC exist only for joined access points. With find_mac the static tags are read as well if the AP never joined.
+      - An AP that is not joined is not an error, wireless_ap_facts_found is false.
+      - A MAC is accepted as aa:bb:cc:dd:ee:ff, aabb.ccdd.eeff or aa-bb-cc-dd-ee-ff.
+      - "Return values (set with set_fact):"
+      - "wireless_ap_facts_found (bool): true if the AP is joined (the controller has operational data for it)."
+      - "wireless_ap_facts_mac (str): MAC of the AP as lower case with colons, none if a name or serial number was not found."
+      - "wireless_ap_facts_name (str): name of the joined AP, none if not joined."
+      - "wireless_ap_facts_ip (str): IP address of the joined AP, none if not joined."
+      - "wireless_ap_facts_serial (str): serial number of the joined AP, none if not joined."
+      - "wireless_ap_facts_ethernet_mac (str): Ethernet MAC of the joined AP, none if not joined."
+      - "wireless_ap_facts_admin_state (str): admin state of the joined AP, none if not joined."
+      - "wireless_ap_facts_operation_state (str): operation state of the joined AP, none if not joined."
+      - "wireless_ap_facts_policy_tag (str): policy tag the AP uses (resolved), none if not joined."
+      - "wireless_ap_facts_site_tag (str): site tag the AP uses (resolved), none if not joined."
+      - "wireless_ap_facts_rf_tag (str): RF tag the AP uses (resolved), none if not joined."
+      - "wireless_ap_facts_tag_source (str): where the tags of the AP come from, none if not joined."
+      - "wireless_ap_facts_misconfigured (bool): true if the controller reports the AP as misconfigured."
+      - "wireless_ap_facts_ap_profile (str): AP join profile of the site tag of the AP, none if not joined."
+      - "wireless_ap_facts_flex_profile (str): flex profile of the site tag of the AP, none if not joined."
+      - "wireless_ap_facts_static_tags (dict): the configured tag assignment (policy_tag, site_tag, rf_tag, name), empty if none."
+      - "Internal helper values, do not rely on them: wireless_ap_facts_wtp_mac (str), wireless_ap_facts_mac_normalized (str), wireless_ap_facts_ethernet_mac_normalized
+        (str)."
+    options:
+      wireless_ap_facts_find_mac:
+        type: str
+        required: false
+        description: MAC address of the AP (radio MAC).
+      wireless_ap_facts_find_name:
+        type: str
+        required: false
+        description: Name of the AP. Only joined APs have a name.
+      wireless_ap_facts_find_serial:
+        type: str
+        required: false
+        description: Serial number of the AP. Only joined APs are found.
+      wireless_ap_facts_find_ethernet_mac:
+        type: str
+        required: false
+        description: Ethernet MAC address of the AP. Only joined APs are found.
+      wireless_ap_facts_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

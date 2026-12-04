@@ -21,6 +21,10 @@ Return values (set with set_fact), every value is a sorted list of names. The li
 
 Only the names are read, not the settings of the entries. The role is read only and changes nothing.
 
+Every call reads the controller again. Call it once per play, and again after anything that creates or removes a profile.
+
+Requirements: the Python package `xmltodict` on the controller and the collection `ansible.utils` (filter `ansible.utils.from_xml`).
+
 ## Example
 
 ```yaml

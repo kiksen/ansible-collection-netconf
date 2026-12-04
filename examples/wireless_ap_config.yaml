@@ -1,0 +1,54 @@
+---
+- name: Assign the tags to access points per NETCONF
+  hosts: all
+  gather_facts: false
+  vars:
+    ap_policy_tag: default-policy-tag
+    ap_site_tag: site-branch
+    ap_rf_tag: rf-branch
+
+  tasks:
+    # The role does not check the tag names (the controller accepts unknown names), so the play reads and checks them.
+    # wireless_facts reads the controller on every call: call it once, before the APs.
+    - name: Read the wireless facts
+      ansible.builtin.import_role:
+        name: kiksen.netconf.wireless_facts
+
+    - name: Check that the tags exist
+      ansible.builtin.assert:
+        that: item.name in item.existing
+        fail_msg: "The {{ item.kind }} {{ item.name }} does not exist on the controller."
+        quiet: true
+      loop:
+        - kind: policy tag
+          name: "{{ ap_policy_tag }}"
+          existing: "{{ wireless_facts_policy_tags }}"
+        - kind: site tag
+          name: "{{ ap_site_tag }}"
+          existing: "{{ wireless_facts_site_tags }}"
+        - kind: RF tag
+          name: "{{ ap_rf_tag }}"
+          existing: "{{ wireless_facts_rf_tags }}"
+      loop_control:
+        label: "{{ item.kind }} {{ item.name }}"
+
+    # By MAC: works even if the AP is not joined yet, the tags apply when it joins.
+    - name: Configure an AP by MAC
+      ansible.builtin.import_role:
+        name: kiksen.netconf.wireless_ap_config
+      vars:
+        wireless_ap_config_find_mac: aa:bb:cc:dd:ee:01
+        wireless_ap_config_policy_tag: "{{ ap_policy_tag }}"
+        wireless_ap_config_site_tag: "{{ ap_site_tag }}"
+        wireless_ap_config_rf_tag: "{{ ap_rf_tag }}"
+        wireless_ap_config_ap_name: ap-lobby-01
+
+    # By name or serial number: the AP must be joined. The role fails if it is not and writes nothing.
+    # - name: Configure an AP by name
+    #   ansible.builtin.import_role:
+    #     name: kiksen.netconf.wireless_ap_config
+    #   vars:
+    #     wireless_ap_config_find_name: ap-lobby-01
+    #     wireless_ap_config_policy_tag: "{{ ap_policy_tag }}"
+    #     wireless_ap_config_site_tag: "{{ ap_site_tag }}"
+    #     wireless_ap_config_rf_tag: "{{ ap_rf_tag }}"

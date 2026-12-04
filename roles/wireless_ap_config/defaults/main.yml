@@ -1,0 +1,16 @@
+---
+# Required: the three tags and exactly one of wireless_ap_config_find_mac, wireless_ap_config_find_name and wireless_ap_config_find_serial.
+wireless_ap_config_find_mac:
+wireless_ap_config_find_name:
+wireless_ap_config_find_serial:
+# New name of the AP (max. 32 printable ASCII characters without a space). null: the name is not written (with merge it stays as it is).
+wireless_ap_config_ap_name:
+# merge writes only the three tags (an AP name stays), replace makes the whole entry equal to the template.
+wireless_ap_config_operation: merge
+# true: fail if the AP is not joined, also when it is given by MAC. A name or serial number always needs a joined AP.
+wireless_ap_config_require_joined: false
+
+# NETCONF modules the role needs. Checked against capability_facts_modules, if the capability_facts role ran before.
+# Set to [] to skip the check for this role.
+wireless_ap_config_capabilities:
+  - Cisco-IOS-XE-wireless-ap-cfg

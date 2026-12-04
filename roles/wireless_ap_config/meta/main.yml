@@ -1,0 +1,20 @@
+---
+galaxy_info:
+  role_name: wireless_ap_config
+  namespace: kiksen
+  author: Christian Knoblauch
+  description: Configures one access point per NETCONF (policy tag, site tag, RF tag and name), other access points stay untouched
+  license: MIT
+  min_ansible_version: "2.20"
+  platforms:
+    - name: IOS
+      versions:
+        - all
+
+dependencies:
+  - role: kiksen.netconf.write_mem
+  - role: kiksen.netconf.capability_facts
+    vars:
+      capability_facts_role: wireless_ap_config
+      capability_facts_check: true
+      capability_facts_required: "{{ wireless_ap_config_capabilities }}"

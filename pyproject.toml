@@ -12,8 +12,10 @@ dependencies = [
     "jxmlease>=1.0.3",
     "mypy>=2.4.1",
     "ncclient>=0.7.1",
+    "netaddr>=1.3.0",
     "paramiko>=5.0.0",
     "pynetbox>=7.9.0",
+    "xmltodict>=1.0.5",
 ]
 
 [dependency-groups]

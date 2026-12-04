@@ -1,37 +1,38 @@
 ---
 # Configuration data, so this is a <get-config> on the running datastore.
-# display json lets the module convert the reply, so no parser is needed.
 # A subtree filter needs a single root element, so there is one read per YANG module.
 # Only the name leaf of every entry is requested.
+# display xml returns the reply as text, ansible.utils.from_xml (needs the Python package xmltodict) turns it into
+# plain dicts. The json converter of netconf_get is not used: it returns special XML types and Ansible warns about them.
 - name: Read the flex profiles
   ansible.netcommon.netconf_get:
     source: running
-    display: json
+    display: xml
     filter: "{{ lookup('ansible.builtin.template', 'get_filter_flex.xml.j2') }}"
   register: wireless_facts_flex_result
 
 - name: Read the site tags and AP profiles
   ansible.netcommon.netconf_get:
     source: running
-    display: json
+    display: xml
     filter: "{{ lookup('ansible.builtin.template', 'get_filter_site.xml.j2') }}"
   register: wireless_facts_site_result
 
 - name: Read the RF tags
   ansible.netcommon.netconf_get:
     source: running
-    display: json
+    display: xml
     filter: "{{ lookup('ansible.builtin.template', 'get_filter_rf.xml.j2') }}"
   register: wireless_facts_rf_result
 
 - name: Read the policy tags and policy profiles
   ansible.netcommon.netconf_get:
     source: running
-    display: json
+    display: xml
     filter: "{{ lookup('ansible.builtin.template', 'get_filter_wlan.xml.j2') }}"
   register: wireless_facts_wlan_result
 
-# The converter returns a dict for one entry, a list for several and an empty string for no entry,
+# xmltodict returns a dict for one entry, a list for several and nothing for no entry,
 # so every case is normalized to a list of names.
 - name: Build the wireless facts
   ansible.builtin.set_fact:
@@ -42,16 +43,22 @@
     wireless_facts_policy_tags: "{{ wireless_facts_policy_tag_entries | map(attribute='tag-name') | sort }}"
     wireless_facts_policy_profiles: "{{ wireless_facts_policy_profile_entries | map(attribute='policy-profile-name') | sort }}"
   vars:
-    wireless_facts_flex_data: "{{ (wireless_facts_flex_result.output.get('data') or {}).get('flex-cfg-data') or {} }}"
-    wireless_facts_site_data: "{{ (wireless_facts_site_result.output.get('data') or {}).get('site-cfg-data') or {} }}"
-    wireless_facts_rf_data: "{{ (wireless_facts_rf_result.output.get('data') or {}).get('rf-cfg-data') or {} }}"
-    wireless_facts_wlan_data: "{{ (wireless_facts_wlan_result.output.get('data') or {}).get('wlan-cfg-data') or {} }}"
-    wireless_facts_flex_raw: "{{ (wireless_facts_flex_data.get('flex-policy-entries') or {}).get('flex-policy-entry') or [] }}"
-    wireless_facts_site_raw: "{{ (wireless_facts_site_data.get('site-tag-configs') or {}).get('site-tag-config') or [] }}"
-    wireless_facts_ap_raw: "{{ (wireless_facts_site_data.get('ap-cfg-profiles') or {}).get('ap-cfg-profile') or [] }}"
-    wireless_facts_rf_raw: "{{ (wireless_facts_rf_data.get('rf-tags') or {}).get('rf-tag') or [] }}"
-    wireless_facts_policy_tag_raw: "{{ (wireless_facts_wlan_data.get('policy-list-entries') or {}).get('policy-list-entry') or [] }}"
-    wireless_facts_policy_profile_raw: "{{ (wireless_facts_wlan_data.get('wlan-policies') or {}).get('wlan-policy') or [] }}"
+    wireless_facts_flex_data: "{{ (wireless_facts_flex_result.stdout | ansible.utils.from_xml).get('data') or {} }}"
+    wireless_facts_site_data: "{{ (wireless_facts_site_result.stdout | ansible.utils.from_xml).get('data') or {} }}"
+    wireless_facts_rf_data: "{{ (wireless_facts_rf_result.stdout | ansible.utils.from_xml).get('data') or {} }}"
+    wireless_facts_wlan_data: "{{ (wireless_facts_wlan_result.stdout | ansible.utils.from_xml).get('data') or {} }}"
+    wireless_facts_flex_raw: >-
+      {{ ((wireless_facts_flex_data.get('flex-cfg-data') or {}).get('flex-policy-entries') or {}).get('flex-policy-entry') or [] }}
+    wireless_facts_site_raw: >-
+      {{ ((wireless_facts_site_data.get('site-cfg-data') or {}).get('site-tag-configs') or {}).get('site-tag-config') or [] }}
+    wireless_facts_ap_raw: >-
+      {{ ((wireless_facts_site_data.get('site-cfg-data') or {}).get('ap-cfg-profiles') or {}).get('ap-cfg-profile') or [] }}
+    wireless_facts_rf_raw: >-
+      {{ ((wireless_facts_rf_data.get('rf-cfg-data') or {}).get('rf-tags') or {}).get('rf-tag') or [] }}
+    wireless_facts_policy_tag_raw: >-
+      {{ ((wireless_facts_wlan_data.get('wlan-cfg-data') or {}).get('policy-list-entries') or {}).get('policy-list-entry') or [] }}
+    wireless_facts_policy_profile_raw: >-
+      {{ ((wireless_facts_wlan_data.get('wlan-cfg-data') or {}).get('wlan-policies') or {}).get('wlan-policy') or [] }}
     wireless_facts_flex_entries: "{{ [wireless_facts_flex_raw] if wireless_facts_flex_raw is mapping else wireless_facts_flex_raw }}"
     wireless_facts_site_entries: "{{ [wireless_facts_site_raw] if wireless_facts_site_raw is mapping else wireless_facts_site_raw }}"
     wireless_facts_ap_entries: "{{ [wireless_facts_ap_raw] if wireless_facts_ap_raw is mapping else wireless_facts_ap_raw }}"
