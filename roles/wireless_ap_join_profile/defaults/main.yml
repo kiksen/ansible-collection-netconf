@@ -1,13 +1,13 @@
 ---
 # Required: wireless_ap_join_profile_name
 wireless_ap_join_profile_state: present
-wireless_ap_join_profile_description: null
-wireless_ap_join_profile_led_state: null
-wireless_ap_join_profile_country_code: null
-wireless_ap_join_profile_username: null
-wireless_ap_join_profile_password: null
+wireless_ap_join_profile_description:
+wireless_ap_join_profile_led_state:
+wireless_ap_join_profile_country_code:
+wireless_ap_join_profile_username:
+wireless_ap_join_profile_password:
 wireless_ap_join_profile_password_type: clear
-wireless_ap_join_profile_secret: null
+wireless_ap_join_profile_secret:
 wireless_ap_join_profile_secret_type: clear
 
 # NOTE FOR AGENTS: the commented-out items below are intentionally kept as reference for later use. Do not delete them.

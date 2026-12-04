@@ -14,7 +14,7 @@ argument_specs:
       port_access_voice_vlan:
         type: int
         required: false
-        default: null
+        default:
         description: Voice VLAN. Without a value an existing voice VLAN is removed.
       port_access_description:
         type: str
@@ -23,17 +23,17 @@ argument_specs:
       port_access_no_cdp_enable:
         type: bool
         required: false
-        default: null
+        default:
         description: Disable CDP on the port (cdp enable = false). With false or without a value the setting is removed.
       port_access_no_lldp_transmit:
         type: bool
         required: false
-        default: null
+        default:
         description: Disable LLDP transmit (no lldp transmit). With false or without a value the setting is removed.
       port_access_no_lldp_receive:
         type: bool
         required: false
-        default: null
+        default:
         description: Disable LLDP receive (no lldp receive). With false or without a value the setting is removed.
       port_access_service_policy_out:
         type: str

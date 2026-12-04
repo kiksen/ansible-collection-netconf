@@ -10,11 +10,6 @@
       ansible.builtin.import_role:
         name: kiksen.netconf.capability_facts
 
-    - debug:
-        msg:
-          #- "{{ capability_facts_uris }}"
-          - "{{ capability_facts_read_result }}"
-
     - name: Show the number of capabilities
       ansible.builtin.debug:
         msg: "{{ capability_facts_uris | length }} capabilities, {{ capability_facts_modules | length }} modules"
@@ -25,8 +20,18 @@
 
     # A role that needs a module the device lacks stops here with a clear message,
     # e.g. a switch role against the wireless controller:
-    # - name: Switch role against the WLC
-    #   ansible.builtin.import_role:
-    #     name: kiksen.netconf.system_vlan
-    #   vars:
-    #     system_vlan_vlans: []
+    - name: Switch role against the WLC
+      ansible.builtin.import_role:
+        name: kiksen.netconf.system_vlan
+      vars:
+        system_vlan_list:
+          - vid: 1
+          - vid: 10
+            name: USERS
+          - vid: 20
+            name: VOICE
+          - vid: 30
+            name: SERVERS
+          - vid: 100
+            name: MGMT
+          - vid: 200

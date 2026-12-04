@@ -20,12 +20,12 @@ argument_specs:
       port_channel_access_vlan:
         type: int
         required: false
-        default: null
+        default:
         description: Access VLAN; required, and only allowed, for mode access.
       port_channel_allowed_vlans:
         type: raw
         required: false
-        default: null
+        default:
         description: >-
           Required for mode trunk, not allowed for access. Allowed VLANs: the string all (NetBox tagged-all), a list
           (e.g. [100, 200, 300]), a range string (e.g. 2-4094 or 1,20-30)
@@ -33,7 +33,7 @@ argument_specs:
       port_channel_native_vlan:
         type: int
         required: false
-        default: null
+        default:
         description: Native VLAN (NetBox untagged). Without a value an existing native VLAN is removed.
       port_channel_enabled:
         type: bool

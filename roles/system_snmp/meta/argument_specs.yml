@@ -27,7 +27,7 @@ argument_specs:
       system_snmp_acl:
         type: str
         required: false
-        default: null
+        default:
         description: Name of an ACL that limits the access of the group. Without a value no ACL is set.
       system_snmp_users:
         type: list

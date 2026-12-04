@@ -94,6 +94,7 @@ The `*_facts` roles return their data in `<role>_*` variables.
 | `kiksen.netconf.wireless_site_tag` | Replace or remove one site tag, other site tags stay |
 | `kiksen.netconf.wireless_rf_tag` | Replace or remove one RF tag, other RF tags stay |
 | `kiksen.netconf.wireless_ap_join_profile` | Replace or remove one AP join profile, other AP join profiles stay |
+| `kiksen.netconf.wireless_facts` | Read the names of the policy, site and RF tags, AP, flex and policy profiles (to check that they exist) |
 
 Every role has its own `README.md` in `roles/<name>/` and a `meta/argument_specs.yml`
 (`ansible-doc -t role kiksen.netconf.port_access`) with parameters and return values.
@@ -138,6 +139,25 @@ uv run ansible-playbook -i examples/inventory.yaml examples/access_port.yaml
 uv run ruff check && uv run pytest && uv run ansible-lint
 ansible-galaxy collection build
 ```
+
+### YANG models (reference)
+
+The Cisco YANG models are the reference for the templates. They are not part of the repository
+(`yangmodels/` is in `.gitignore` and `build_ignore`). Fetch them once from the
+[YangModels/yang](https://github.com/YangModels/yang) repository. Pick the folder that matches the
+IOS XE release of your device (`vendor/cisco/xe/<release>`, e.g. `2611` for 26.1.1):
+
+```bash
+YANG_RELEASE=2611
+YANG_TMP=$(mktemp -d)
+git clone --depth 1 --filter=blob:none --sparse https://github.com/YangModels/yang.git "$YANG_TMP"
+git -C "$YANG_TMP" sparse-checkout set "vendor/cisco/xe/$YANG_RELEASE"
+mkdir -p yangmodels
+cp -r "$YANG_TMP/vendor/cisco/xe/$YANG_RELEASE/." yangmodels/
+rm -rf "$YANG_TMP"
+```
+
+Run it in the repository root. To switch to another release, delete `yangmodels/` first and run it again.
 
 Related collection: `kiksen.netbox` (reads NetBox and calls these roles).
 

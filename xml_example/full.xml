@@ -1,0 +1,1456 @@
+<?xml version="1.0"?>
+<data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native">
+    <version>17.18</version>
+    <memory>
+      <free>
+        <low-watermark>
+          <processor>20682</processor>
+        </low-watermark>
+      </free>
+    </memory>
+    <service>
+      <timestamps>
+        <debug-config>
+          <datetime>
+            <msec/>
+            <year/>
+          </datetime>
+        </debug-config>
+        <log-config>
+          <datetime>
+            <msec/>
+            <year/>
+          </datetime>
+        </log-config>
+      </timestamps>
+    </service>
+    <hostname>Switch</hostname>
+    <username>
+      <name>hugo</name>
+      <privilege>15</privilege>
+      <secret>
+        <encryption>9</encryption>
+        <secret>$9$xxxxxxxxxxxxxxxxxxxx</secret>
+      </secret>
+    </username>
+    <username>
+      <name>test</name>
+      <privilege>15</privilege>
+      <secret>
+        <encryption>9</encryption>
+        <secret>$9$xxxxxxxxxxxxxxxxxxx</secret>
+      </secret>
+    </username>
+    <vrf>
+      <definition>
+        <name>Mgmt-vrf</name>
+        <address-family>
+          <ipv4/>
+          <ipv6/>
+        </address-family>
+      </definition>
+    </vrf>
+    <ip>
+      <default-gateway>10.10.10.1</default-gateway>
+      <forward-protocol-v2>
+        <nd>true</nd>
+        <udp/>
+      </forward-protocol-v2>
+      <forward-protocol>
+        <protocol>nd</protocol>
+      </forward-protocol>
+      <ssh>
+        <rsa>
+          <keypair-name>NETCONF-YANG</keypair-name>
+        </rsa>
+        <bulk-mode>
+          <window-size>131072</window-size>
+        </bulk-mode>
+      </ssh>
+      <tcp>
+        <RST-config>
+          <RST-count>10</RST-count>
+          <RST-window>5000</RST-window>
+        </RST-config>
+      </tcp>
+      <access-list>
+        <standard xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-acl">
+          <name>hugo</name>
+          <access-list-seq-rule>
+            <sequence>10</sequence>
+            <permit>
+              <std-ace>
+                <ipv4-address-prefix>40.10.10.0</ipv4-address-prefix>
+                <mask>0.0.0.255</mask>
+              </std-ace>
+            </permit>
+          </access-list-seq-rule>
+          <access-list-seq-rule>
+            <sequence>20</sequence>
+            <permit>
+              <std-ace>
+                <ipv4-address-prefix>20.0.0.0</ipv4-address-prefix>
+                <mask>0.0.0.255</mask>
+              </std-ace>
+            </permit>
+          </access-list-seq-rule>
+        </standard>
+        <standard xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-acl">
+          <name>mgmt</name>
+          <access-list-seq-rule>
+            <sequence>10</sequence>
+            <permit>
+              <std-ace>
+                <ipv4-address-prefix>192.168.178.0</ipv4-address-prefix>
+                <mask>0.0.0.255</mask>
+              </std-ace>
+            </permit>
+          </access-list-seq-rule>
+          <access-list-seq-rule>
+            <sequence>20</sequence>
+            <permit>
+              <std-ace>
+                <ipv4-address-prefix>10.10.10.0</ipv4-address-prefix>
+                <mask>0.0.0.255</mask>
+              </std-ace>
+            </permit>
+          </access-list-seq-rule>
+          <access-list-seq-rule>
+            <sequence>30</sequence>
+            <permit>
+              <std-ace>
+                <ipv4-address-prefix>20.0.0.0</ipv4-address-prefix>
+                <mask>0.0.0.255</mask>
+              </std-ace>
+            </permit>
+          </access-list-seq-rule>
+        </standard>
+      </access-list>
+      <http xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-http">
+        <authentication>
+          <local/>
+        </authentication>
+        <server>false</server>
+        <secure-server>false</secure-server>
+        <client>
+          <source-interface>Vlan1</source-interface>
+        </client>
+      </http>
+    </ip>
+    <ipv6>
+      <nd>
+        <cache xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-nd">
+          <expire>
+            <time-refresh>
+              <time>14400</time>
+            </time-refresh>
+            <time>14400</time>
+          </expire>
+        </cache>
+      </nd>
+    </ipv6>
+    <vlan>
+      <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+        <id>100</id>
+      </vlan-list>
+      <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+        <id>200</id>
+        <name>Voice</name>
+      </vlan-list>
+      <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+        <id>400</id>
+        <name>Prod1</name>
+      </vlan-list>
+      <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+        <id>401</id>
+        <name>Prod2</name>
+      </vlan-list>
+      <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+        <id>500</id>
+        <name>Server</name>
+      </vlan-list>
+      <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+        <id>600</id>
+        <name>wan</name>
+      </vlan-list>
+      <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+        <id>900</id>
+        <name>Clients_900</name>
+      </vlan-list>
+      <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+        <id>920</id>
+        <name>AccessPoint_920</name>
+      </vlan-list>
+      <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+        <id>950</id>
+        <name>Guest</name>
+      </vlan-list>
+    </vlan>
+    <policy>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>APP</name>
+        <prematch>match-any</prematch>
+        <match>
+          <dscp>cs5</dscp>
+        </match>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>CM-BUSINESS</name>
+        <prematch>match-any</prematch>
+        <match>
+          <dscp>af21</dscp>
+          <dscp>af22</dscp>
+          <dscp>af23</dscp>
+          <dscp>af31</dscp>
+          <dscp>af32</dscp>
+          <dscp>af33</dscp>
+        </match>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>CM-SCAVENGER</name>
+        <prematch>match-any</prematch>
+        <match>
+          <dscp>cs1</dscp>
+        </match>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>CM-SIGNALING</name>
+        <prematch>match-any</prematch>
+        <match>
+          <dscp>cs3</dscp>
+          <dscp>cs5</dscp>
+        </match>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>CM-VIDEO</name>
+        <prematch>match-any</prematch>
+        <match>
+          <dscp>cs4</dscp>
+          <dscp>af41</dscp>
+          <dscp>af42</dscp>
+          <dscp>af43</dscp>
+        </match>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>CM-VOICE</name>
+        <prematch>match-any</prematch>
+        <match>
+          <dscp>ef</dscp>
+        </match>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>SCAVENGER</name>
+        <prematch>match-any</prematch>
+        <match>
+          <dscp>cs1</dscp>
+        </match>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>SIGNALING</name>
+        <prematch>match-any</prematch>
+        <match>
+          <dscp>cs3</dscp>
+        </match>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>VIDEO</name>
+        <prematch>match-any</prematch>
+        <match>
+          <dscp>cs4</dscp>
+          <dscp>af41</dscp>
+          <dscp>af42</dscp>
+          <dscp>af43</dscp>
+        </match>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>VOICE</name>
+        <prematch>match-any</prematch>
+        <match>
+          <dscp>ef</dscp>
+        </match>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>non-client-nrt-class</name>
+        <prematch>match-any</prematch>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-default</name>
+        <prematch>match-any</prematch>
+        <description>EWLC data, Inter FED Traffic</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-data</name>
+        <prematch>match-any</prematch>
+        <description>ICMP redirect, ICMP_GEN and BROADCAST</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-dhcp-snooping</name>
+        <prematch>match-any</prematch>
+        <description>DHCP snooping</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-dot1x-auth</name>
+        <prematch>match-any</prematch>
+        <description>DOT1X Auth</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-ewlc-control</name>
+        <prematch>match-any</prematch>
+        <description>EWLC Control</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-forus</name>
+        <prematch>match-any</prematch>
+        <description>Forus traffic</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-forus-addr-resolution</name>
+        <prematch>match-any</prematch>
+        <description>Forus Address resolution</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-high-rate-app</name>
+        <prematch>match-any</prematch>
+        <description>High Rate Applications</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-ios-feature</name>
+        <prematch>match-any</prematch>
+        <description>ICMPGEN,BROADCAST,ICMP,L2LVXCntrl,ProtoSnoop,PuntWebauth,MCASTData,Transit,DOT1XAuth,Swfwd,LOGGING,L2LVXData,ForusTraffic,ForusARP,McastEndStn,Openflow,Exception,EGRExcption,NflSampled,RpfFailed</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-ios-routing</name>
+        <prematch>match-any</prematch>
+        <description>L2 control, Topology control, Routing control, Low Latency</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-l2-control</name>
+        <prematch>match-any</prematch>
+        <description>L2 control</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-l2lvx-control</name>
+        <prematch>match-any</prematch>
+        <description>L2 LVX control packets</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-meraki-next-tunnel</name>
+        <prematch>match-any</prematch>
+        <description>Meraki Next tunnel</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-multicast</name>
+        <prematch>match-any</prematch>
+        <description>MCAST Data</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-multicast-end-station</name>
+        <prematch>match-any</prematch>
+        <description>MCAST END STATION</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-protocol-snooping</name>
+        <prematch>match-any</prematch>
+        <description>Protocol snooping</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-punt-webauth</name>
+        <prematch>match-any</prematch>
+        <description>Punt Webauth</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-routing-control</name>
+        <prematch>match-any</prematch>
+        <description>Routing control and Low Latency</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-stackwise-virt-control</name>
+        <prematch>match-any</prematch>
+        <description>Stackwise Virtual OOB</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-sw-forward</name>
+        <prematch>match-any</prematch>
+        <description>Sw forwarding, L2 LVX data packets, LOGGING, Transit Traffic</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-sys-data</name>
+        <prematch>match-any</prematch>
+        <description>Openflow, Exception, EGR Exception, NFL Sampled Data, RPF Failed</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-system-critical</name>
+        <prematch>match-any</prematch>
+        <description>System Critical and Gold Pkt</description>
+      </class-map>
+      <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-police-topology-control</name>
+        <prematch>match-any</prematch>
+        <description>Topology control</description>
+      </class-map>
+      <policy-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>QUEUE-OUT</name>
+        <class>
+          <name>VOICE</name>
+          <action-list>
+            <action-type>priority</action-type>
+            <priority>
+              <level>1</level>
+              <percent>10</percent>
+            </priority>
+          </action-list>
+        </class>
+        <class>
+          <name>VIDEO</name>
+          <action-list>
+            <action-type>bandwidth</action-type>
+            <bandwidth>
+              <remaining>
+                <rem-option>percent</rem-option>
+                <percent>25</percent>
+              </remaining>
+            </bandwidth>
+          </action-list>
+        </class>
+        <class>
+          <name>SIGNALING</name>
+          <action-list>
+            <action-type>bandwidth</action-type>
+            <bandwidth>
+              <remaining>
+                <rem-option>percent</rem-option>
+                <percent>5</percent>
+              </remaining>
+            </bandwidth>
+          </action-list>
+        </class>
+        <class>
+          <name>APP</name>
+          <action-list>
+            <action-type>bandwidth</action-type>
+            <bandwidth>
+              <remaining>
+                <rem-option>percent</rem-option>
+                <percent>30</percent>
+              </remaining>
+            </bandwidth>
+          </action-list>
+        </class>
+        <class>
+          <name>SCAVENGER</name>
+          <action-list>
+            <action-type>bandwidth</action-type>
+            <bandwidth>
+              <remaining>
+                <rem-option>percent</rem-option>
+                <percent>1</percent>
+              </remaining>
+            </bandwidth>
+          </action-list>
+        </class>
+        <class>
+          <name>class-default</name>
+          <action-list>
+            <action-type>bandwidth</action-type>
+            <bandwidth>
+              <remaining>
+                <rem-option>percent</rem-option>
+                <percent>39</percent>
+              </remaining>
+            </bandwidth>
+          </action-list>
+        </class>
+      </policy-map>
+      <policy-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>raus</name>
+        <class>
+          <name>CM-VOICE</name>
+          <action-list>
+            <action-type>priority</action-type>
+            <priority>
+              <level>1</level>
+              <percent>10</percent>
+            </priority>
+          </action-list>
+        </class>
+        <class>
+          <name>CM-VIDEO</name>
+          <action-list>
+            <action-type>bandwidth</action-type>
+            <bandwidth>
+              <remaining>
+                <rem-option>percent</rem-option>
+                <percent>25</percent>
+              </remaining>
+            </bandwidth>
+          </action-list>
+        </class>
+        <class>
+          <name>CM-SIGNALING</name>
+          <action-list>
+            <action-type>bandwidth</action-type>
+            <bandwidth>
+              <remaining>
+                <rem-option>percent</rem-option>
+                <percent>5</percent>
+              </remaining>
+            </bandwidth>
+          </action-list>
+        </class>
+        <class>
+          <name>CM-BUSINESS</name>
+          <action-list>
+            <action-type>bandwidth</action-type>
+            <bandwidth>
+              <remaining>
+                <rem-option>percent</rem-option>
+                <percent>30</percent>
+              </remaining>
+            </bandwidth>
+          </action-list>
+        </class>
+        <class>
+          <name>CM-SCAVENGER</name>
+          <action-list>
+            <action-type>bandwidth</action-type>
+            <bandwidth>
+              <remaining>
+                <rem-option>percent</rem-option>
+                <percent>1</percent>
+              </remaining>
+            </bandwidth>
+          </action-list>
+        </class>
+        <class>
+          <name>class-default</name>
+          <action-list>
+            <action-type>bandwidth</action-type>
+            <bandwidth>
+              <remaining>
+                <rem-option>percent</rem-option>
+                <percent>39</percent>
+              </remaining>
+            </bandwidth>
+          </action-list>
+        </class>
+      </policy-map>
+      <policy-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <name>system-cpp-policy</name>
+      </policy-map>
+    </policy>
+    <interface>
+      <GigabitEthernet>
+        <name>1/0/1</name>
+        <description>Uplink</description>
+        <switchport-config>
+          <switchport>
+            <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <trunk/>
+            </mode>
+            <trunk xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <allowed>
+                <vlan-v2>
+                  <vlan-choices>
+                    <vlans>1</vlans>
+                  </vlan-choices>
+                </vlan-v2>
+              </allowed>
+            </trunk>
+          </switchport>
+        </switchport-config>
+        <ip>
+          <dhcp>
+            <snooping xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-dhcp">
+              <trust/>
+            </snooping>
+          </dhcp>
+        </ip>
+        <storm-control>
+          <action>
+            <trap/>
+          </action>
+          <broadcast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </broadcast>
+          <multicast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </multicast>
+        </storm-control>
+        <vtp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">false</vtp>
+      </GigabitEthernet>
+      <GigabitEthernet>
+        <name>1/0/2</name>
+        <description>GigabitEthernet1/0/2</description>
+        <switchport-config>
+          <switchport>
+            <access xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <vlan>
+                <vlan>100</vlan>
+              </vlan>
+            </access>
+            <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <access/>
+            </mode>
+            <nonegotiate xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch"/>
+          </switchport>
+        </switchport-config>
+        <storm-control>
+          <action>
+            <trap/>
+          </action>
+          <broadcast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </broadcast>
+          <multicast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </multicast>
+        </storm-control>
+        <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+          <output>QUEUE-OUT</output>
+        </service-policy>
+        <spanning-tree xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">
+          <bpduguard>
+            <enable/>
+          </bpduguard>
+          <portfast-v2>
+            <access/>
+          </portfast-v2>
+          <portfast/>
+        </spanning-tree>
+      </GigabitEthernet>
+      <GigabitEthernet>
+        <name>1/0/3</name>
+        <description>kjhkjhjkh</description>
+        <switchport-config>
+          <switchport>
+            <access xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <vlan>
+                <vlan>100</vlan>
+              </vlan>
+            </access>
+            <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <access/>
+            </mode>
+            <nonegotiate xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch"/>
+          </switchport>
+        </switchport-config>
+        <storm-control>
+          <action>
+            <trap/>
+          </action>
+          <broadcast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </broadcast>
+          <multicast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </multicast>
+        </storm-control>
+        <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+          <output>QUEUE-OUT</output>
+        </service-policy>
+        <spanning-tree xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">
+          <bpduguard>
+            <enable/>
+          </bpduguard>
+          <portfast-v2>
+            <access/>
+          </portfast-v2>
+          <portfast/>
+        </spanning-tree>
+      </GigabitEthernet>
+      <GigabitEthernet>
+        <name>1/0/4</name>
+        <description>GigabitEthernet1/0/4</description>
+        <switchport-config>
+          <switchport>
+            <access xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <vlan>
+                <vlan>100</vlan>
+              </vlan>
+            </access>
+            <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <access/>
+            </mode>
+            <nonegotiate xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch"/>
+          </switchport>
+        </switchport-config>
+        <shutdown/>
+        <storm-control>
+          <action>
+            <trap/>
+          </action>
+          <broadcast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </broadcast>
+          <multicast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </multicast>
+        </storm-control>
+        <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+          <output>QUEUE-OUT</output>
+        </service-policy>
+        <spanning-tree xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">
+          <bpduguard>
+            <enable/>
+          </bpduguard>
+          <portfast-v2>
+            <access/>
+          </portfast-v2>
+          <portfast/>
+        </spanning-tree>
+      </GigabitEthernet>
+      <GigabitEthernet>
+        <name>1/0/5</name>
+        <description>GigabitEthernet1/0/5</description>
+        <switchport-config>
+          <switchport>
+            <access xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <vlan>
+                <vlan>100</vlan>
+              </vlan>
+            </access>
+            <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <access/>
+            </mode>
+            <nonegotiate xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch"/>
+          </switchport>
+        </switchport-config>
+        <storm-control>
+          <action>
+            <trap/>
+          </action>
+          <broadcast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </broadcast>
+          <multicast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </multicast>
+        </storm-control>
+        <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+          <output>QUEUE-OUT</output>
+        </service-policy>
+        <spanning-tree xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">
+          <bpduguard>
+            <enable/>
+          </bpduguard>
+          <portfast-v2>
+            <access/>
+          </portfast-v2>
+          <portfast/>
+        </spanning-tree>
+      </GigabitEthernet>
+      <GigabitEthernet>
+        <name>1/0/6</name>
+        <description>GigabitEthernet1/0/6</description>
+        <switchport-config>
+          <switchport>
+            <access xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <vlan>
+                <vlan>100</vlan>
+              </vlan>
+            </access>
+            <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <access/>
+            </mode>
+            <nonegotiate xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch"/>
+          </switchport>
+        </switchport-config>
+        <storm-control>
+          <action>
+            <trap/>
+          </action>
+          <broadcast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </broadcast>
+          <multicast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </multicast>
+        </storm-control>
+        <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+          <output>QUEUE-OUT</output>
+        </service-policy>
+        <spanning-tree xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">
+          <bpduguard>
+            <enable/>
+          </bpduguard>
+          <portfast-v2>
+            <access/>
+          </portfast-v2>
+          <portfast/>
+        </spanning-tree>
+      </GigabitEthernet>
+      <GigabitEthernet>
+        <name>1/0/7</name>
+        <description>GigabitEthernet1/0/7</description>
+        <switchport-config>
+          <switchport>
+            <access xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <vlan>
+                <vlan>100</vlan>
+              </vlan>
+            </access>
+            <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <access/>
+            </mode>
+            <nonegotiate xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch"/>
+          </switchport>
+        </switchport-config>
+        <storm-control>
+          <action>
+            <trap/>
+          </action>
+          <broadcast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </broadcast>
+          <multicast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </multicast>
+        </storm-control>
+        <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+          <output>QUEUE-OUT</output>
+        </service-policy>
+        <spanning-tree xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">
+          <bpduguard>
+            <enable/>
+          </bpduguard>
+          <portfast-v2>
+            <access/>
+          </portfast-v2>
+          <portfast/>
+        </spanning-tree>
+      </GigabitEthernet>
+      <GigabitEthernet>
+        <name>1/0/8</name>
+        <description>trunk_100_103</description>
+        <switchport-config>
+          <switchport>
+            <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <trunk/>
+            </mode>
+            <trunk xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <allowed>
+                <vlan-v2>
+                  <vlan-choices>
+                    <vlans>100-103,400,500</vlans>
+                  </vlan-choices>
+                </vlan-v2>
+              </allowed>
+              <native>
+                <vlan>
+                  <vlan-id>100</vlan-id>
+                </vlan>
+              </native>
+            </trunk>
+          </switchport>
+        </switchport-config>
+        <ip>
+          <dhcp>
+            <snooping xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-dhcp">
+              <trust/>
+            </snooping>
+          </dhcp>
+        </ip>
+        <storm-control>
+          <action>
+            <trap/>
+          </action>
+          <broadcast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </broadcast>
+          <multicast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </multicast>
+        </storm-control>
+        <vtp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">false</vtp>
+      </GigabitEthernet>
+      <GigabitEthernet>
+        <name>1/1/1</name>
+        <description>Verb.XXXXX</description>
+        <switchport-config>
+          <switchport>
+            <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <trunk/>
+            </mode>
+          </switchport>
+        </switchport-config>
+        <ip>
+          <dhcp>
+            <snooping xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-dhcp">
+              <trust/>
+            </snooping>
+          </dhcp>
+        </ip>
+        <storm-control>
+          <action>
+            <trap/>
+          </action>
+          <broadcast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </broadcast>
+          <multicast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </multicast>
+        </storm-control>
+        <vtp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">false</vtp>
+      </GigabitEthernet>
+      <GigabitEthernet>
+        <name>1/1/2</name>
+        <shutdown/>
+      </GigabitEthernet>
+      <TenGigabitEthernet>
+        <name>1/1/3</name>
+        <description>TenGigabitEthernet1/1/3</description>
+        <channel-group xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-ethernet">
+          <number>1</number>
+          <mode>active</mode>
+        </channel-group>
+        <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+          <output>QUEUE-OUT</output>
+        </service-policy>
+      </TenGigabitEthernet>
+      <TenGigabitEthernet>
+        <name>1/1/4</name>
+        <description>TenGigabitEthernet1/1/4</description>
+        <channel-group xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-ethernet">
+          <number>1</number>
+          <mode>active</mode>
+        </channel-group>
+        <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+          <output>QUEUE-OUT</output>
+        </service-policy>
+      </TenGigabitEthernet>
+      <Port-channel>
+        <name>1</name>
+        <port-channel>
+          <standalone-disable-config>false</standalone-disable-config>
+        </port-channel>
+        <description>Port-channel1</description>
+        <switchport-config>
+          <switchport>
+            <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+              <trunk/>
+            </mode>
+          </switchport>
+        </switchport-config>
+        <ip>
+          <dhcp>
+            <snooping xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-dhcp">
+              <trust/>
+            </snooping>
+          </dhcp>
+        </ip>
+        <storm-control>
+          <action>
+            <trap/>
+          </action>
+          <broadcast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </broadcast>
+          <multicast>
+            <level>
+              <threshold>
+                <rising-threshold>10.0</rising-threshold>
+                <falling-threshold>0.0</falling-threshold>
+              </threshold>
+            </level>
+          </multicast>
+        </storm-control>
+      </Port-channel>
+      <Vlan>
+        <name>1</name>
+        <ip>
+          <address>
+            <primary>
+              <address>10.10.10.144</address>
+              <mask>255.255.255.0</mask>
+            </primary>
+          </address>
+          <dhcp>
+            <client xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-dhcp">
+              <client-id>
+                <ascii>cisco-4c01.f705.48c7-Vl1</ascii>
+              </client-id>
+            </client>
+          </dhcp>
+        </ip>
+      </Vlan>
+    </interface>
+    <control-plane>
+      <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+        <input>system-cpp-policy</input>
+      </service-policy>
+    </control-plane>
+    <aaa>
+      <new-model xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa"/>
+      <authentication xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa">
+        <login>
+          <name>default</name>
+          <a1>
+            <local/>
+          </a1>
+        </login>
+      </authentication>
+      <authorization xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa">
+        <exec>
+          <name>default</name>
+          <a1>
+            <local/>
+          </a1>
+        </exec>
+      </authorization>
+      <session-id xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa">common</session-id>
+    </aaa>
+    <login>
+      <on-success>
+        <log/>
+      </on-success>
+    </login>
+    <spanning-tree>
+      <extend xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">
+        <system-id/>
+      </extend>
+      <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">rapid-pvst</mode>
+    </spanning-tree>
+    <vtp>
+      <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">
+        <server/>
+      </mode>
+    </vtp>
+    <errdisable>
+      <recovery>
+        <interval>30</interval>
+      </recovery>
+    </errdisable>
+    <crypto>
+      <engine xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-crypto">
+        <compliance>
+          <shield>
+            <disable/>
+          </shield>
+        </compliance>
+      </engine>
+      <pki xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-crypto">
+        <trustpoint>
+          <id>opnp</id>
+          <enrollment>
+            <enrollment-method>
+              <url>flash://PnP-cert_16_29_22_UTC_Mon_Nov_23_2026</url>
+            </enrollment-method>
+            <url>flash://PnP-cert_16_29_22_UTC_Mon_Nov_23_2026</url>
+          </enrollment>
+          <hash>sha512</hash>
+          <revocation-check>none</revocation-check>
+        </trustpoint>
+      </pki>
+    </crypto>
+    <snmp-server>
+      <community-config xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">
+        <name>test</name>
+        <permission>rw</permission>
+      </community-config>
+      <contact xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">netzwerk@example.com</contact>
+      <enable xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">
+        <enable-choice>
+          <traps>
+            <aaa_server/>
+            <ospfv3>
+              <state-change/>
+              <errors/>
+            </ospfv3>
+            <ike>
+              <policy>
+                <add/>
+                <delete/>
+              </policy>
+              <tunnel>
+                <start/>
+                <stop/>
+              </tunnel>
+            </ike>
+            <auth-framework>
+              <sec-violation/>
+            </auth-framework>
+            <bfd/>
+            <bridge>
+              <newroot/>
+              <topologychange/>
+            </bridge>
+            <bulkstat>
+              <collection/>
+              <transfer/>
+            </bulkstat>
+            <call-home>
+              <message-send-fail/>
+              <server-fail/>
+            </call-home>
+            <cef>
+              <resource-failure/>
+              <peer-state-change/>
+              <peer-fib-state-change/>
+              <inconsistency/>
+            </cef>
+            <config/>
+            <config-copy/>
+            <config-ctid/>
+            <cpu>
+              <threshold/>
+            </cpu>
+            <dhcp/>
+            <eigrp/>
+            <energywise/>
+            <entity/>
+            <entity-perf>
+              <throughput-notif/>
+            </entity-perf>
+            <envmon/>
+            <errdisable>
+              <notification-rate>5</notification-rate>
+            </errdisable>
+            <event-manager/>
+            <flash>
+              <insertion/>
+              <removal/>
+              <lowspace/>
+            </flash>
+            <flowmon/>
+            <fru-ctrl/>
+            <ipmulticast/>
+            <ipsec>
+              <cryptomap>
+                <add/>
+                <attach/>
+                <delete/>
+                <detach/>
+              </cryptomap>
+              <tunnel>
+                <start/>
+                <stop/>
+              </tunnel>
+              <too-many-sas/>
+            </ipsec>
+            <mac-notification>
+              <change/>
+              <move/>
+              <threshold/>
+            </mac-notification>
+            <memory>
+              <bufferpeak/>
+            </memory>
+            <msdp/>
+            <ospf>
+              <state-change/>
+              <errors/>
+              <retransmit/>
+              <lsa/>
+            </ospf>
+            <pim>
+              <invalid-pim-message/>
+              <neighbor-change/>
+              <rp-mapping-change/>
+            </pim>
+            <pimstdmib>
+              <neighbor-loss/>
+              <invalid-register/>
+              <invalid-join-prune/>
+              <rp-mapping-change/>
+              <interface-election/>
+            </pimstdmib>
+            <port-security/>
+            <power-ethernet>
+              <police/>
+            </power-ethernet>
+            <rep/>
+            <rf/>
+            <smart-licenseing>
+              <smart-license/>
+            </smart-licenseing>
+            <snmp>
+              <authentication/>
+              <coldstart/>
+              <linkdown/>
+              <linkup/>
+              <warmstart/>
+            </snmp>
+            <stpx>
+              <inconsistency/>
+              <root-inconsistency/>
+              <loop-inconsistency/>
+            </stpx>
+            <syslog/>
+            <transceiver>
+              <all/>
+            </transceiver>
+            <tty/>
+            <udld>
+              <link-fail-rpt/>
+              <status-change/>
+            </udld>
+            <vlancreate/>
+            <vlandelete/>
+            <vlan-membership/>
+            <vrfmib>
+              <vrf-up/>
+              <vrf-down/>
+              <vnet-trunk-up/>
+              <vnet-trunk-down/>
+            </vrfmib>
+            <vtp/>
+            <ospf-config xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-ospf">
+              <state-change>
+                <enable/>
+              </state-change>
+              <errors>
+                <enable/>
+              </errors>
+              <retransmit>
+                <enable/>
+              </retransmit>
+              <lsa>
+                <enable/>
+              </lsa>
+              <cisco-specific>
+                <state-change>
+                  <nssa-trans-change/>
+                  <shamlink>
+                    <interface/>
+                    <neighbor/>
+                  </shamlink>
+                </state-change>
+                <errors>
+                  <enable/>
+                </errors>
+                <retransmit>
+                  <enable/>
+                </retransmit>
+                <lsa>
+                  <enable/>
+                </lsa>
+              </cisco-specific>
+            </ospf-config>
+            <ospfv3-config xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-ospfv3">
+              <state-change>
+                <enable/>
+              </state-change>
+              <errors>
+                <enable/>
+              </errors>
+            </ospfv3-config>
+          </traps>
+        </enable-choice>
+      </enable>
+      <group xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">
+        <id>GRP</id>
+        <v3>
+          <security-level-list-config>
+            <security-level>priv</security-level>
+            <read>V3VIEW</read>
+            <access-config>
+              <acl-name>MGMT</acl-name>
+            </access-config>
+          </security-level-list-config>
+          <security-level-list-context>
+            <security-level>priv</security-level>
+            <context>vlan-</context>
+            <match>prefix</match>
+            <read>V3VIEW</read>
+            <access-config>
+              <acl-name>MGMT</acl-name>
+            </access-config>
+          </security-level-list-context>
+          <security-level-list>
+            <security-level>priv</security-level>
+            <context-node>vlan-</context-node>
+            <match-node>prefix</match-node>
+            <read-node>V3VIEW</read-node>
+          </security-level-list>
+        </v3>
+      </group>
+      <group xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">
+        <id>snmp_cisco</id>
+        <v3>
+          <security-level-list-config>
+            <security-level>priv</security-level>
+          </security-level-list-config>
+          <security-level-list>
+            <security-level>priv</security-level>
+          </security-level-list>
+        </v3>
+      </group>
+      <host-config xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">
+        <ip-community>
+          <ip-address>10.10.10.50</ip-address>
+          <community-or-user>snmp_cisco</community-or-user>
+          <version>3</version>
+          <security-level>priv</security-level>
+        </ip-community>
+      </host-config>
+      <location xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">RZ1</location>
+      <view xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">
+        <name>V3VIEW</name>
+        <mib>iso</mib>
+        <inc-exl>included</inc-exl>
+      </view>
+    </snmp-server>
+    <license>
+      <boot>
+        <level>
+          <network-essentials>
+            <addon>dna-essentials</addon>
+          </network-essentials>
+        </level>
+      </boot>
+    </license>
+    <transceivers>
+      <type>
+        <all>
+          <monitoring-enable>
+            <monitoring/>
+          </monitoring-enable>
+        </all>
+      </type>
+    </transceivers>
+    <line>
+      <console>
+        <first>0</first>
+        <exec-timeout>
+          <minutes>0</minutes>
+          <seconds>0</seconds>
+        </exec-timeout>
+        <stopbits>1</stopbits>
+      </console>
+      <vty>
+        <first>0</first>
+        <last>4</last>
+        <transport>
+          <input>
+            <input>ssh</input>
+          </input>
+        </transport>
+      </vty>
+      <vty>
+        <first>5</first>
+        <last>31</last>
+        <transport>
+          <input>
+            <input>ssh</input>
+          </input>
+        </transport>
+      </vty>
+    </line>
+    <diagnostic xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-diagnostics">
+      <bootup>
+        <level>minimal</level>
+      </bootup>
+    </diagnostic>
+    <pnp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-pnp">
+      <profile>
+        <name>pnp-zero-touch</name>
+        <transport>
+          <https>
+            <ipv4>
+              <ipv4-address>192.168.178.70</ipv4-address>
+              <port>443</port>
+              <remotecert>opnp</remotecert>
+            </ipv4>
+          </https>
+        </transport>
+      </profile>
+    </pnp>
+  </native>
+</data>

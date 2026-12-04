@@ -1,0 +1,11 @@
+---
+# No parameters. Sets wireless_facts_flex_profiles, wireless_facts_site_tags, wireless_facts_rf_tags,
+# wireless_facts_ap_profiles, wireless_facts_policy_tags and wireless_facts_policy_profiles (lists of names).
+
+# NETCONF modules the role needs. Checked against capability_facts_modules, if the capability_facts role ran before.
+# Set to [] to skip the check for this role.
+wireless_facts_capabilities:
+  - Cisco-IOS-XE-wireless-flex-cfg
+  - Cisco-IOS-XE-wireless-site-cfg
+  - Cisco-IOS-XE-wireless-rf-cfg
+  - Cisco-IOS-XE-wireless-wlan-cfg

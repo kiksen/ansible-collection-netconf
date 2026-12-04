@@ -1,9 +1,10 @@
+---
 - name: Read the full running config per NETCONF
   hosts: all
   gather_facts: false
 
   vars:
-    dump: ""  # -e dump=<name> writes the XML to xml_example/<name>.xml
+    dump: "" # -e dump=<name> writes the XML to xml_example/<name>.xml
 
   tasks:
     - name: Read the full config from the Cisco-native model

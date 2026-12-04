@@ -11,14 +11,13 @@
         description: Arbeitsplatz
       - interface: GigabitEthernet1/0/3
         vlan: 123
-        description: Drucker  # without voice VLAN
+        description: Drucker # without voice VLAN
       - interface: GigabitEthernet1/0/4
         vlan: 123
-        description: Drucker  # without voice VLAN
+        description: Drucker # without voice VLAN
       - interface: GigabitEthernet1/0/5
         vlan: 123
-        description: Drucker  # without voice VLAN
-
+        description: Drucker # without voice VLAN
 
   tasks:
     - name: Write the access ports
@@ -39,7 +38,6 @@
     #     port_trunk_description: AccessPoint
     #     port_trunk_interface: GigabitEthernet1/0/5
     # #     port_trunk_rep: true
-
 
     # - name: Channel-Member
     #   ansible.builtin.include_role:

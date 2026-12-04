@@ -1,11 +1,10 @@
 ---
 # Required: wireless_site_tag_name
 wireless_site_tag_state: present
-wireless_site_tag_description: null
+wireless_site_tag_description:
 wireless_site_tag_is_local_site: true
-wireless_site_tag_flex_profile: null
-wireless_site_tag_ap_join_profile: null
-
+wireless_site_tag_flex_profile:
+wireless_site_tag_ap_join_profile:
 # NOTE FOR AGENTS: the commented-out items below are intentionally kept as reference for later use. Do not delete them.
 # Further leaves of the site tag are listed (commented out) in templates/site_tag.xml.j2.
 

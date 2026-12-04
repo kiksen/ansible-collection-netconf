@@ -1,3 +1,4 @@
+---
 - name: Validate the parameters of the port-channel mode
   ansible.builtin.assert:
     that:

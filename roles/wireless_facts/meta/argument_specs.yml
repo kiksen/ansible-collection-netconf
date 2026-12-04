@@ -1,0 +1,21 @@
+---
+argument_specs:
+  main:
+    short_description: Read the names of the wireless tags and profiles per NETCONF
+    description:
+      - Reads the names of the policy tags, site tags, RF tags, AP join profiles, flex profiles and policy profiles of the controller.
+      - "Return values (set with set_fact), every value is a sorted list of names (empty if nothing is configured):"
+      - "wireless_facts_flex_profiles (list of str): flex profiles, from Cisco-IOS-XE-wireless-flex-cfg."
+      - "wireless_facts_site_tags (list of str): site tags, from Cisco-IOS-XE-wireless-site-cfg."
+      - "wireless_facts_ap_profiles (list of str): AP join profiles, from Cisco-IOS-XE-wireless-site-cfg."
+      - "wireless_facts_rf_tags (list of str): RF tags, from Cisco-IOS-XE-wireless-rf-cfg."
+      - "wireless_facts_policy_tags (list of str): policy tags, from Cisco-IOS-XE-wireless-wlan-cfg."
+      - "wireless_facts_policy_profiles (list of str): policy profiles, from Cisco-IOS-XE-wireless-wlan-cfg."
+    options:
+      wireless_facts_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

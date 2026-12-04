@@ -1,0 +1,19 @@
+---
+- name: Read the wireless tags and profiles
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Read the wireless facts
+      ansible.builtin.import_role:
+        name: kiksen.netconf.wireless_facts
+
+    - name: Show the wireless facts
+      ansible.builtin.debug:
+        msg:
+          flex_profiles: "{{ wireless_facts_flex_profiles }}"
+          site_tags: "{{ wireless_facts_site_tags }}"
+          rf_tags: "{{ wireless_facts_rf_tags }}"
+          ap_profiles: "{{ wireless_facts_ap_profiles }}"
+          policy_tags: "{{ wireless_facts_policy_tags }}"
+          policy_profiles: "{{ wireless_facts_policy_profiles }}"

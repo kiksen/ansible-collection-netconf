@@ -1,0 +1,61 @@
+---
+# Configuration data, so this is a <get-config> on the running datastore.
+# display json lets the module convert the reply, so no parser is needed.
+# A subtree filter needs a single root element, so there is one read per YANG module.
+# Only the name leaf of every entry is requested.
+- name: Read the flex profiles
+  ansible.netcommon.netconf_get:
+    source: running
+    display: json
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter_flex.xml.j2') }}"
+  register: wireless_facts_flex_result
+
+- name: Read the site tags and AP profiles
+  ansible.netcommon.netconf_get:
+    source: running
+    display: json
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter_site.xml.j2') }}"
+  register: wireless_facts_site_result
+
+- name: Read the RF tags
+  ansible.netcommon.netconf_get:
+    source: running
+    display: json
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter_rf.xml.j2') }}"
+  register: wireless_facts_rf_result
+
+- name: Read the policy tags and policy profiles
+  ansible.netcommon.netconf_get:
+    source: running
+    display: json
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter_wlan.xml.j2') }}"
+  register: wireless_facts_wlan_result
+
+# The converter returns a dict for one entry, a list for several and an empty string for no entry,
+# so every case is normalized to a list of names.
+- name: Build the wireless facts
+  ansible.builtin.set_fact:
+    wireless_facts_flex_profiles: "{{ wireless_facts_flex_entries | map(attribute='policy-name') | sort }}"
+    wireless_facts_site_tags: "{{ wireless_facts_site_entries | map(attribute='site-tag-name') | sort }}"
+    wireless_facts_ap_profiles: "{{ wireless_facts_ap_entries | map(attribute='profile-name') | sort }}"
+    wireless_facts_rf_tags: "{{ wireless_facts_rf_entries | map(attribute='tag-name') | sort }}"
+    wireless_facts_policy_tags: "{{ wireless_facts_policy_tag_entries | map(attribute='tag-name') | sort }}"
+    wireless_facts_policy_profiles: "{{ wireless_facts_policy_profile_entries | map(attribute='policy-profile-name') | sort }}"
+  vars:
+    wireless_facts_flex_data: "{{ (wireless_facts_flex_result.output.get('data') or {}).get('flex-cfg-data') or {} }}"
+    wireless_facts_site_data: "{{ (wireless_facts_site_result.output.get('data') or {}).get('site-cfg-data') or {} }}"
+    wireless_facts_rf_data: "{{ (wireless_facts_rf_result.output.get('data') or {}).get('rf-cfg-data') or {} }}"
+    wireless_facts_wlan_data: "{{ (wireless_facts_wlan_result.output.get('data') or {}).get('wlan-cfg-data') or {} }}"
+    wireless_facts_flex_raw: "{{ (wireless_facts_flex_data.get('flex-policy-entries') or {}).get('flex-policy-entry') or [] }}"
+    wireless_facts_site_raw: "{{ (wireless_facts_site_data.get('site-tag-configs') or {}).get('site-tag-config') or [] }}"
+    wireless_facts_ap_raw: "{{ (wireless_facts_site_data.get('ap-cfg-profiles') or {}).get('ap-cfg-profile') or [] }}"
+    wireless_facts_rf_raw: "{{ (wireless_facts_rf_data.get('rf-tags') or {}).get('rf-tag') or [] }}"
+    wireless_facts_policy_tag_raw: "{{ (wireless_facts_wlan_data.get('policy-list-entries') or {}).get('policy-list-entry') or [] }}"
+    wireless_facts_policy_profile_raw: "{{ (wireless_facts_wlan_data.get('wlan-policies') or {}).get('wlan-policy') or [] }}"
+    wireless_facts_flex_entries: "{{ [wireless_facts_flex_raw] if wireless_facts_flex_raw is mapping else wireless_facts_flex_raw }}"
+    wireless_facts_site_entries: "{{ [wireless_facts_site_raw] if wireless_facts_site_raw is mapping else wireless_facts_site_raw }}"
+    wireless_facts_ap_entries: "{{ [wireless_facts_ap_raw] if wireless_facts_ap_raw is mapping else wireless_facts_ap_raw }}"
+    wireless_facts_rf_entries: "{{ [wireless_facts_rf_raw] if wireless_facts_rf_raw is mapping else wireless_facts_rf_raw }}"
+    wireless_facts_policy_tag_entries: "{{ [wireless_facts_policy_tag_raw] if wireless_facts_policy_tag_raw is mapping else wireless_facts_policy_tag_raw }}"
+    wireless_facts_policy_profile_entries: >-
+      {{ [wireless_facts_policy_profile_raw] if wireless_facts_policy_profile_raw is mapping else wireless_facts_policy_profile_raw }}

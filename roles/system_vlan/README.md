@@ -20,11 +20,36 @@ A VLAN name has 1 to 20 characters and must be unique. Allowed are printable ASC
 
 ## Example
 
+Replace the whole VLAN list (default). VLANs that are not listed are removed. The name is optional,
+without it the device uses VLANnnnn. VLAN 1 may be listed but is not written.
+
 ```yaml
 - ansible.builtin.include_role:
     name: kiksen.netconf.system_vlan
   vars:
-    system_vlan_list: <value>
+    system_vlan_list:
+      - vid: 1
+      - vid: 10
+        name: USERS
+      - vid: 20
+        name: VOICE
+      - vid: 30
+        name: SERVERS
+      - vid: 100
+        name: MGMT
+      - vid: 200
+```
+
+Only add or update VLANs, nothing is removed:
+
+```yaml
+- ansible.builtin.include_role:
+    name: kiksen.netconf.system_vlan
+  vars:
+    system_vlan_operation: merge
+    system_vlan_list:
+      - vid: 40
+        name: PRINTER
 ```
 
 The full specification is in `meta/argument_specs.yml` (`ansible-doc -t role kiksen.netconf.system_vlan`).

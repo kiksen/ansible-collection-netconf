@@ -4,7 +4,7 @@
   gather_facts: false
 
   vars:
-    dump: ""  # -e dump=<name> writes all ports as JSON to xml_example/<name>.json
+    dump: "" # -e dump=<name> writes all ports as JSON to xml_example/<name>.json
 
   roles:
     - role: kiksen.netconf.port_facts

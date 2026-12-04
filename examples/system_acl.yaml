@@ -3,10 +3,9 @@
   hosts: all
   gather_facts: false
 
-
   tasks:
-    - name: mgmt acl
-      import_role:
+    - name: Mgmt acl
+      ansible.builtin.import_role:
         name: kiksen.netconf.system_acl
       vars:
         system_acl_name: mgmt
@@ -20,9 +19,8 @@
           # - action: deny
           #   address: any
 
-
-    - name: mgmt hugo
-      import_role:
+    - name: Mgmt hugo
+      ansible.builtin.import_role:
         name: kiksen.netconf.system_acl
       vars:
         system_acl_name: hugo
@@ -33,4 +31,3 @@
             wildcard: 0.0.0.255
           # - action: deny
           #   address: any
-

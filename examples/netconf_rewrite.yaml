@@ -33,7 +33,6 @@
           - vid: 920
             name: AccessPoint_920
 
-
     - name: Write the QoS policy-map referenced by the ports
       ansible.builtin.include_role:
         name: kiksen.netconf.qos_policy_map

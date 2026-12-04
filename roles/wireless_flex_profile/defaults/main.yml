@@ -1,9 +1,9 @@
 ---
 # Required: wireless_flex_profile_name
 wireless_flex_profile_state: present
-wireless_flex_profile_description: null
-wireless_flex_profile_native_vlan_id: null
-wireless_flex_profile_arp_caching: null
+wireless_flex_profile_description:
+wireless_flex_profile_native_vlan_id:
+wireless_flex_profile_arp_caching:
 wireless_flex_profile_vlan_names: []
 
 # NOTE FOR AGENTS: the commented-out items below are intentionally kept as reference for later use. Do not delete them.

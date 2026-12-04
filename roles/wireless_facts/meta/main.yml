@@ -1,0 +1,19 @@
+---
+galaxy_info:
+  role_name: wireless_facts
+  namespace: kiksen
+  author: Christian Knoblauch
+  description: Reads the names of the wireless tags and profiles via NETCONF (policy, site and RF tags, AP, flex and policy profiles)
+  license: MIT
+  min_ansible_version: "2.20"
+  platforms:
+    - name: IOS
+      versions:
+        - all
+
+dependencies:
+  - role: kiksen.netconf.capability_facts
+    vars:
+      capability_facts_role: wireless_facts
+      capability_facts_check: true
+      capability_facts_required: "{{ wireless_facts_capabilities }}"

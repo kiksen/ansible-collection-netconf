@@ -1,11 +1,10 @@
 ---
 # Required: wireless_rf_tag_name
 wireless_rf_tag_state: present
-wireless_rf_tag_description: null
-wireless_rf_tag_dot11a_rf_profile: null
-wireless_rf_tag_dot11b_rf_profile: null
-wireless_rf_tag_dot11_6ghz_rf_profile: null
-
+wireless_rf_tag_description:
+wireless_rf_tag_dot11a_rf_profile:
+wireless_rf_tag_dot11b_rf_profile:
+wireless_rf_tag_dot11_6ghz_rf_profile:
 # NOTE FOR AGENTS: the commented-out items below are intentionally kept as reference for later use. Do not delete them.
 # Further leaves of the RF tag are listed (commented out) in templates/rf_tag.xml.j2.
 
