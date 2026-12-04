@@ -8,6 +8,7 @@ Write class-maps and an egress policy-map per NETCONF
 | --- | --- | --- | --- | --- |
 | `qos_policy_map_name` | str | no | `QUEUE-OUT` | Name of the policy-map. |
 | `qos_policy_map_classes` | list | no |  | Classes of the policy-map in order. See defaults/main.yml for an example. |
+| `qos_policy_map_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 ## Example
 

@@ -6,6 +6,12 @@ port_channel_facts_list (list of str): all port-channels, e.g. Port-channel1, Po
 
 The list is sorted by number.
 
+## Parameters
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `port_channel_facts_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
+
 ## Example
 
 ```yaml

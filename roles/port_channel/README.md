@@ -15,6 +15,7 @@ Write a port-channel as trunk or access port per NETCONF
 | `port_channel_enabled` | bool | no | `True` | Administrative state of the interface; false writes shutdown, true removes it. |
 | `port_channel_storm_rising` | float | no | `10.0` | Storm-control rising threshold in percent, used for broadcast and multicast. |
 | `port_channel_storm_falling` | float | no | `0.0` | Storm-control falling threshold in percent, used for broadcast and multicast. |
+| `port_channel_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 ## Example
 

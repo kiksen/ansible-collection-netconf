@@ -1,0 +1,22 @@
+---
+- name: Replace or remove wireless site tags per NETCONF
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Site tag branch
+      ansible.builtin.import_role:
+        name: kiksen.netconf.wireless_site_tag
+      vars:
+        wireless_site_tag_name: site-branch
+        wireless_site_tag_description: Branch office
+        wireless_site_tag_is_local_site: false
+        wireless_site_tag_flex_profile: flex-branch
+
+    # Removes only this site tag, all others stay.
+    # - name: Remove site tag old
+    #   ansible.builtin.import_role:
+    #     name: kiksen.netconf.wireless_site_tag
+    #   vars:
+    #     wireless_site_tag_name: site-old
+    #     wireless_site_tag_state: absent

@@ -7,3 +7,10 @@ argument_specs:
         type: str
         required: true
         description: Name of the port-channel, e.g. Port-channel2. Other interface types are rejected.
+      port_channel_remove_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

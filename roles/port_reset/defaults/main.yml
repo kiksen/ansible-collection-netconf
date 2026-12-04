@@ -1,3 +1,8 @@
 ---
 # Required: port_reset_interface
 port_reset_delay: 3
+
+# NETCONF modules the role needs. Checked against capability_facts_modules, if the capability_facts role ran before.
+# Set to [] to skip the check for this role.
+port_reset_capabilities:
+  - Cisco-IOS-XE-native

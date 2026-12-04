@@ -1,0 +1,43 @@
+---
+argument_specs:
+  main:
+    short_description: Replace or remove one wireless RF tag per NETCONF
+    description:
+      - Replaces the RF tag with the given name completely (nc:operation replace), settings that are not given fall back to the device default.
+      - With state absent only this RF tag is removed. All other RF tags stay as they are.
+    options:
+      wireless_rf_tag_name:
+        type: str
+        required: true
+        description: Name of the RF tag.
+      wireless_rf_tag_state:
+        type: str
+        required: false
+        default: present
+        choices:
+          - present
+          - absent
+        description: present replaces the RF tag, absent removes it.
+      wireless_rf_tag_description:
+        type: str
+        required: false
+        description: Description of the RF tag.
+      wireless_rf_tag_dot11a_rf_profile:
+        type: str
+        required: false
+        description: 5 GHz RF profile. Without a value the device default (default_rf_5gh) applies.
+      wireless_rf_tag_dot11b_rf_profile:
+        type: str
+        required: false
+        description: 2.4 GHz RF profile. Without a value the device default (default_rf_24gh) applies.
+      wireless_rf_tag_dot11_6ghz_rf_profile:
+        type: str
+        required: false
+        description: 6 GHz RF profile. Without a value the device default (default-rf-profile-6ghz) applies.
+      wireless_rf_tag_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

@@ -7,6 +7,7 @@ Port-Channel per NETCONF entfernen
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `port_channel_remove_interface` | str | yes |  | Name of the port-channel, e.g. Port-channel2. Other interface types are rejected. |
+| `port_channel_remove_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 ## Example
 

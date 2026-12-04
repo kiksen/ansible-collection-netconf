@@ -13,3 +13,8 @@ galaxy_info:
 
 dependencies:
   - role: kiksen.netconf.write_mem
+  - role: kiksen.netconf.capability_facts
+    vars:
+      capability_facts_role: port_channel
+      capability_facts_check: true
+      capability_facts_required: "{{ port_channel_capabilities }}"

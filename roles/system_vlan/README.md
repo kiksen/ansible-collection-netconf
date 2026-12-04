@@ -16,6 +16,7 @@ A VLAN name has 1 to 20 characters and must be unique. Allowed are printable ASC
 | --- | --- | --- | --- | --- |
 | `system_vlan_operation` | str | no | `replace` | replace swaps the whole VLAN list, merge only adds and updates the listed VLANs. |
 | `system_vlan_list` | list | yes |  | VLANs to write, at least one besides VLAN 1. |
+| `system_vlan_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 ## Example
 

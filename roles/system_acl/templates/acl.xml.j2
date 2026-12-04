@@ -1,0 +1,28 @@
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native">
+    <ip>
+      <access-list>
+        <standard xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-acl" nc:operation="replace">
+          <name>{{ system_acl_name }}</name>
+{% for system_acl_rule in system_acl_rules %}
+          <access-list-seq-rule>
+            <sequence>{{ system_acl_rule.sequence | default(loop.index * 10) }}</sequence>
+            <{{ system_acl_rule.action | default('permit') }}>
+              <std-ace>
+{% if system_acl_rule.address == 'any' %}
+                <any/>
+{% elif system_acl_rule.wildcard | default(none) is not none %}
+                <ipv4-address-prefix>{{ system_acl_rule.address }}</ipv4-address-prefix>
+                <mask>{{ system_acl_rule.wildcard }}</mask>
+{% else %}
+                <host-address>{{ system_acl_rule.address }}</host-address>
+{% endif %}
+              </std-ace>
+            </{{ system_acl_rule.action | default('permit') }}>
+          </access-list-seq-rule>
+{% endfor %}
+        </standard>
+      </access-list>
+    </ip>
+  </native>
+</config>

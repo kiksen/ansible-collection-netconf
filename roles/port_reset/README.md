@@ -8,6 +8,7 @@ Reset a port (shutdown, then no shutdown)
 | --- | --- | --- | --- | --- |
 | `port_reset_interface` | str | yes |  | Interface name of the port, e.g. GigabitEthernet1/0/5. |
 | `port_reset_delay` | int | no | `3` | Seconds the port stays shut down before it is brought up again. |
+| `port_reset_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 ## Example
 

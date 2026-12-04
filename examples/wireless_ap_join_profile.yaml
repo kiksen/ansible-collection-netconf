@@ -1,0 +1,26 @@
+---
+- name: Replace or remove wireless AP join profiles per NETCONF
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: AP join profile branch
+      ansible.builtin.import_role:
+        name: kiksen.netconf.wireless_ap_join_profile
+      vars:
+        wireless_ap_join_profile_name: ap-branch
+        wireless_ap_join_profile_description: Branch office
+        wireless_ap_join_profile_led_state: false
+        wireless_ap_join_profile_country_code: cz
+        wireless_ap_join_profile_username: admin
+        # Keep passwords in an Ansible Vault.
+        wireless_ap_join_profile_password: "test"
+        wireless_ap_join_profile_secret: "test"
+
+    # Removes only this AP join profile, all others stay.
+    # - name: Remove AP join profile old
+    #   ansible.builtin.import_role:
+    #     name: kiksen.netconf.wireless_ap_join_profile
+    #   vars:
+    #     wireless_ap_join_profile_name: ap-old
+    #     wireless_ap_join_profile_state: absent

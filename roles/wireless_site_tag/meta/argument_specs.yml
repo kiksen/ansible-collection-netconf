@@ -1,0 +1,44 @@
+---
+argument_specs:
+  main:
+    short_description: Replace or remove one wireless site tag per NETCONF
+    description:
+      - Replaces the site tag with the given name completely (nc:operation replace), settings that are not given fall back to the device default.
+      - With state absent only this site tag is removed. All other site tags stay as they are.
+    options:
+      wireless_site_tag_name:
+        type: str
+        required: true
+        description: Name of the site tag.
+      wireless_site_tag_state:
+        type: str
+        required: false
+        default: present
+        choices:
+          - present
+          - absent
+        description: present replaces the site tag, absent removes it.
+      wireless_site_tag_description:
+        type: str
+        required: false
+        description: Description of the site tag.
+      wireless_site_tag_is_local_site:
+        type: bool
+        required: false
+        default: true
+        description: Local site (true) or flex site (false).
+      wireless_site_tag_flex_profile:
+        type: str
+        required: false
+        description: Flex profile of the site. Only written when is_local_site is false, without a value the device default (default-flex-profile) applies.
+      wireless_site_tag_ap_join_profile:
+        type: str
+        required: false
+        description: AP join profile of the site. Without a value the device default (default-ap-profile) applies.
+      wireless_site_tag_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

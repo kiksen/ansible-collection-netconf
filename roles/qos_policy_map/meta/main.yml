@@ -12,3 +12,8 @@ galaxy_info:
 
 dependencies:
   - role: kiksen.netconf.write_mem
+  - role: kiksen.netconf.capability_facts
+    vars:
+      capability_facts_role: qos_policy_map
+      capability_facts_check: true
+      capability_facts_required: "{{ qos_policy_map_capabilities }}"

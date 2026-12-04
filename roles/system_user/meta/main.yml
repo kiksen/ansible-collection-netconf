@@ -1,0 +1,20 @@
+---
+galaxy_info:
+  role_name: system_user
+  namespace: kiksen
+  author: Christian Knoblauch
+  description: Replaces all local users per NETCONF, users that are not in the list are removed
+  license: MIT
+  min_ansible_version: "2.20"
+  platforms:
+    - name: IOS
+      versions:
+        - all
+
+dependencies:
+  - role: kiksen.netconf.write_mem
+  - role: kiksen.netconf.capability_facts
+    vars:
+      capability_facts_role: system_user
+      capability_facts_check: true
+      capability_facts_required: "{{ system_user_capabilities }}"

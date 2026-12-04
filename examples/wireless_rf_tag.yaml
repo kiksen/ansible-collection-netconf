@@ -1,0 +1,22 @@
+---
+- name: Replace or remove wireless RF tags per NETCONF
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: RF tag branch
+      ansible.builtin.import_role:
+        name: kiksen.netconf.wireless_rf_tag
+      vars:
+        wireless_rf_tag_name: rf-branch
+        wireless_rf_tag_description: Branch office
+        wireless_rf_tag_dot11a_rf_profile: default_rf_5gh
+        wireless_rf_tag_dot11b_rf_profile: default_rf_24gh
+
+    # Removes only this RF tag, all others stay.
+    # - name: Remove RF tag old
+    #   ansible.builtin.import_role:
+    #     name: kiksen.netconf.wireless_rf_tag
+    #   vars:
+    #     wireless_rf_tag_name: rf-old
+    #     wireless_rf_tag_state: absent

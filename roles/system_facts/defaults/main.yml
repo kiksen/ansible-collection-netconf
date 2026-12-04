@@ -4,3 +4,11 @@
 # system_facts_stack_members (one dict per stack node) and system_facts_stack_info
 # (size, ring status, stack MAC) and system_facts_vlans (one dict per VLAN: id, name, status,
 # ports; suspended VLANs are left out).
+
+# NETCONF modules the role needs. Checked against capability_facts_modules, if the capability_facts role ran before.
+# Set to [] to skip the check for this role.
+system_facts_capabilities:
+  - Cisco-IOS-XE-device-hardware-oper
+  - Cisco-IOS-XE-native
+  - Cisco-IOS-XE-stack-oper
+  - Cisco-IOS-XE-vlan-oper

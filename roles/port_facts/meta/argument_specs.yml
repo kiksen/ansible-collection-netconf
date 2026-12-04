@@ -26,3 +26,10 @@ argument_specs:
         description: >-
           List every tagged VLAN in tagged_vlans. Without it, runs of at least 4
           consecutive VLANs are reported as ranges (e.g. 102-200) in tagged_vlan_ranges.
+      port_facts_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

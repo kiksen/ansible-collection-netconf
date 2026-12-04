@@ -1,0 +1,37 @@
+---
+argument_specs:
+  main:
+    short_description: Read the NETCONF capabilities of the device and check the ones a role needs
+    description:
+      - Without a parameter (capability_facts_check false) the role reads all capabilities of the device and stores them as facts.
+      - "Return values (set with set_fact):"
+      - >-
+        capability_facts_uris (list): all capability URIs of the hello message,
+        e.g. http://cisco.com/ns/yang/Cisco-IOS-XE-native?module=Cisco-IOS-XE-native&revision=...
+      - >-
+        capability_facts_modules (list): all module names the device offers, sorted. This is the capability list
+        merged with the schema list, because the hello message does not list every model (e.g. the wireless models).
+      - >-
+        Every other role of this collection has a variable <role>_capabilities with the modules it needs
+        and starts this role as a dependency with capability_facts_check true.
+      - >-
+        In that case the role fails if a module is missing, but only when capability_facts_modules is set and not empty.
+        Otherwise it does nothing.
+      - The check is optional. Run the role once without a parameter before the other roles to switch it on.
+    options:
+      capability_facts_check:
+        type: bool
+        required: false
+        default: false
+        description: true starts the check run instead of the facts run. Set by the roles, not by the user.
+      capability_facts_required:
+        type: list
+        elements: str
+        required: false
+        default: []
+        description: YANG module names the calling role needs, e.g. Cisco-IOS-XE-native. Set by the roles, not by the user.
+      capability_facts_role:
+        type: str
+        required: false
+        default: unknown
+        description: Name of the calling role, only used in the error message. Set by the roles, not by the user.

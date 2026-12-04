@@ -1,0 +1,91 @@
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <flex-cfg-data xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-wireless-flex-cfg">
+    <flex-policy-entries>
+{% if wireless_flex_profile_state == 'absent' %}
+      <flex-policy-entry nc:operation="remove">
+        <policy-name>{{ wireless_flex_profile_name }}</policy-name>
+      </flex-policy-entry>
+{% else %}
+      <flex-policy-entry nc:operation="replace">
+        <policy-name>{{ wireless_flex_profile_name }}</policy-name>
+{% if wireless_flex_profile_description is not none %}
+        <description>{{ wireless_flex_profile_description }}</description>
+{% endif %}
+{% if wireless_flex_profile_arp_caching is not none %}
+        <arp-caching>{{ wireless_flex_profile_arp_caching | string | lower }}</arp-caching>
+{% endif %}
+{% if wireless_flex_profile_native_vlan_id is not none %}
+        <native-vlan-id>{{ wireless_flex_profile_native_vlan_id }}</native-vlan-id>
+{% endif %}
+{% if wireless_flex_profile_vlan_names | length > 0 %}
+        <if-name-vlan-ids>
+{% for wireless_flex_profile_vlan in wireless_flex_profile_vlan_names %}
+          <if-name-vlan-id>
+            <interface-name>{{ wireless_flex_profile_vlan.name }}</interface-name>
+{% if wireless_flex_profile_vlan.vlan_id | default(none) is not none %}
+            <vlan-id>{{ wireless_flex_profile_vlan.vlan_id }}</vlan-id>
+{% endif %}
+{% if wireless_flex_profile_vlan.acl_in | default(none) is not none %}
+            <acl-name-in>{{ wireless_flex_profile_vlan.acl_in }}</acl-name-in>
+{% endif %}
+{% if wireless_flex_profile_vlan.acl_out | default(none) is not none %}
+            <acl-name-out>{{ wireless_flex_profile_vlan.acl_out }}</acl-name-out>
+{% endif %}
+          </if-name-vlan-id>
+{% endfor %}
+        </if-name-vlan-ids>
+{% endif %}
+{#
+  NOTE FOR AGENTS: the commented-out items below are intentionally kept as reference for later use.
+  Do not delete them.
+
+  <eap-fast-profile-name>..</eap-fast-profile-name>
+  <radius-server-group-name>..</radius-server-group-name>
+  <acct-radius-server-group-name>..</acct-radius-server-group-name>
+  <fallback-radio-shut>false</fallback-radio-shut>
+  <cts-inline-tagging>false</cts-inline-tagging>
+  <cts-rolebased-enforce>false</cts-rolebased-enforce>
+  <cts-profile-name>default-sxp-profile</cts-profile-name>
+  <join-min-latency>false</join-min-latency>
+  <radius-enable>true</radius-enable>
+  <vlan-enable>true</vlan-enable>
+  <is-home-ap-enable>false</is-home-ap-enable>
+  <is-radio-backhaul>false</is-radio-backhaul>
+  <is-resilient-mode>false</is-resilient-mode>
+  <efficient-ap-upgrade-enable>true</efficient-ap-upgrade-enable>
+  <slave-max-retry-count>0</slave-max-retry-count>
+  <is-local-roaming-enable>false</is-local-roaming-enable>
+  <mdns-profile-name>..</mdns-profile-name>
+  <dhcp-bcast>false</dhcp-bcast>
+  <pmk-dist-method>pmk-dist-wlc-to-ap</pmk-dist-method>
+  <security>
+    <is-peap/> <is-leap/> <is-eap/> <is-tls/>
+  </security>
+  <ip-overlap-cfg>
+    <flex-overlap-ip-enable>false</flex-overlap-ip-enable>
+  </ip-overlap-cfg>
+  <policy-acls>
+    <policy-acl>
+      <acl-name>..</acl-name>
+      <is-cwa>false</is-cwa>
+      <urlfilterlist-name>..</urlfilterlist-name>
+    </policy-acl>
+  </policy-acls>
+  <local-auth-users>
+    <local-auth-user>
+      <user-name>..</user-name>
+      <password>..</password>
+      <password-type>clear</password-type>
+    </local-auth-user>
+  </local-auth-users>
+  <umbrella-profiles>
+    <umbrella-profile>
+      <umbrella-name>..</umbrella-name>
+    </umbrella-profile>
+  </umbrella-profiles>
+#}
+      </flex-policy-entry>
+{% endif %}
+    </flex-policy-entries>
+  </flex-cfg-data>
+</config>

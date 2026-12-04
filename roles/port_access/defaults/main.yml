@@ -9,3 +9,13 @@ port_access_enabled: true
 # Storm-control thresholds (percent), applied to both broadcast and multicast.
 port_access_storm_rising: 10.0
 port_access_storm_falling: 0.0
+
+# NETCONF modules the role needs. Checked against capability_facts_modules, if the capability_facts role ran before.
+# Set to [] to skip the check for this role.
+port_access_capabilities:
+  - Cisco-IOS-XE-cdp
+  - Cisco-IOS-XE-lldp
+  - Cisco-IOS-XE-native
+  - Cisco-IOS-XE-policy
+  - Cisco-IOS-XE-spanning-tree
+  - Cisco-IOS-XE-switch

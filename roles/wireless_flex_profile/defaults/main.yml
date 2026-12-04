@@ -1,0 +1,15 @@
+---
+# Required: wireless_flex_profile_name
+wireless_flex_profile_state: present
+wireless_flex_profile_description: null
+wireless_flex_profile_native_vlan_id: null
+wireless_flex_profile_arp_caching: null
+wireless_flex_profile_vlan_names: []
+
+# NOTE FOR AGENTS: the commented-out items below are intentionally kept as reference for later use. Do not delete them.
+# Further leaves of the flex profile are listed (commented out) in templates/flex_profile.xml.j2.
+
+# NETCONF modules the role needs. Checked against capability_facts_modules, if the capability_facts role ran before.
+# Set to [] to skip the check for this role.
+wireless_flex_profile_capabilities:
+  - Cisco-IOS-XE-wireless-flex-cfg

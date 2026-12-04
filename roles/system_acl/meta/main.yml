@@ -1,0 +1,20 @@
+---
+galaxy_info:
+  role_name: system_acl
+  namespace: kiksen
+  author: Christian Knoblauch
+  description: Replaces one standard ACL per NETCONF (Cisco-IOS-XE-native), other ACLs stay untouched
+  license: MIT
+  min_ansible_version: "2.20"
+  platforms:
+    - name: IOS
+      versions:
+        - all
+
+dependencies:
+  - role: kiksen.netconf.write_mem
+  - role: kiksen.netconf.capability_facts
+    vars:
+      capability_facts_role: system_acl
+      capability_facts_check: true
+      capability_facts_required: "{{ system_acl_capabilities }}"

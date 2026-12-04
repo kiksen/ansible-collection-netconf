@@ -2,3 +2,8 @@
 # false: runs of consecutive tagged VLANs are reported as ranges (tagged_vlan_ranges).
 # true: every tagged VLAN is listed in tagged_vlans.
 port_facts_expand_vlans: false
+
+# NETCONF modules the role needs. Checked against capability_facts_modules, if the capability_facts role ran before.
+# Set to [] to skip the check for this role.
+port_facts_capabilities:
+  - Cisco-IOS-XE-native

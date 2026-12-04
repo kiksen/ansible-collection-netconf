@@ -1,0 +1,26 @@
+---
+- name: Replace or remove wireless flex profiles per NETCONF
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Flex profile branch
+      ansible.builtin.import_role:
+        name: kiksen.netconf.wireless_flex_profile
+      vars:
+        wireless_flex_profile_name: flex-branch
+        wireless_flex_profile_description: Branch offices
+        wireless_flex_profile_native_vlan_id: 10
+        wireless_flex_profile_vlan_names:
+          - name: corp
+            vlan_id: 20
+          - name: guest
+            vlan_id: 30
+
+    # Removes only this flex profile, all others stay.
+    # - name: Remove flex profile old
+    #   ansible.builtin.import_role:
+    #     name: kiksen.netconf.wireless_flex_profile
+    #   vars:
+    #     wireless_flex_profile_name: flex-old
+    #     wireless_flex_profile_state: absent

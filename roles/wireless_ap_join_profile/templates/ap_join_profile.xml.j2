@@ -1,0 +1,54 @@
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <site-cfg-data xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-wireless-site-cfg">
+    <ap-cfg-profiles>
+{% if wireless_ap_join_profile_state == 'absent' %}
+      <ap-cfg-profile nc:operation="remove">
+        <profile-name>{{ wireless_ap_join_profile_name }}</profile-name>
+      </ap-cfg-profile>
+{% else %}
+      <ap-cfg-profile nc:operation="replace">
+        <profile-name>{{ wireless_ap_join_profile_name }}</profile-name>
+{% if wireless_ap_join_profile_description is not none %}
+        <description>{{ wireless_ap_join_profile_description }}</description>
+{% endif %}
+{% if wireless_ap_join_profile_led_state is not none %}
+        <led-state>
+          <led-state>{{ wireless_ap_join_profile_led_state | string | lower }}</led-state>
+        </led-state>
+{% endif %}
+{% if wireless_ap_join_profile_country_code is not none %}
+        <ap-country>
+          <country-code>{{ wireless_ap_join_profile_country_code | lower }}</country-code>
+        </ap-country>
+{% endif %}
+{# YANG: username, password and secret must be set together (all or none) #}
+{% if wireless_ap_join_profile_username is not none %}
+        <user-mgmt>
+          <username>{{ wireless_ap_join_profile_username }}</username>
+          <password>{{ wireless_ap_join_profile_password }}</password>
+          <password-type>{{ wireless_ap_join_profile_password_type }}</password-type>
+          <secret>{{ wireless_ap_join_profile_secret }}</secret>
+          <secret-type>{{ wireless_ap_join_profile_secret_type }}</secret-type>
+        </user-mgmt>
+{% endif %}
+{#
+  NOTE FOR AGENTS: the commented-out items below are intentionally kept as reference for later use.
+  Do not delete them.
+
+  <ble-beacon-interval>1</ble-beacon-interval>
+  <ble-beacon-advpwr>59</ble-beacon-advpwr>
+  <data-encryption-flag>..</data-encryption-flag>
+  <ap-packet-capture-profile>..</ap-packet-capture-profile>
+  <ap-trace-profile>..</ap-trace-profile>
+  <stats-timer/> <link-latency/> <jumbo-mtu/> <ap-mode/> <poe/> <device-mgmt/> (ssh, telnet, serial-console)
+  <tcp-mss/> <tunnel/> <capwap-timer/> <retransmit-timer/> <login-credentials/>
+  <dot1x-eap-type-info/> <lsc-ap-auth-type-info/> <coredump/> <syslog/> <backup-controllers/>
+  <hyperlocation/> <rogue-detection/> <lag-info/> <tftp-down-grade/> <traffic-limit/> <cdp/>
+  <capwap-window/> <mesh/> <reporting-interval/> <ext-module/> <icap/>
+  <ntp-server>0.0.0.0</ntp-server> (obsolete)
+#}
+      </ap-cfg-profile>
+{% endif %}
+    </ap-cfg-profiles>
+  </site-cfg-data>
+</config>

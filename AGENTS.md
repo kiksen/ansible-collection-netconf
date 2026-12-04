@@ -35,6 +35,14 @@
 
 ## YAML formatting
 - Indent YAML in steps of 2 spaces only. Continuation lines of folded (`>-`) or literal scalars use the indent of the first line plus a multiple of 2; do not align them under an opening bracket. VS Code (indent-rainbow) marks odd indents red.
+- Every line of a `.yml`/`.yaml` file must have an even number of leading spaces (2, 4, 6, ...). Continuation lines of a Jinja expression in a `>-` scalar are indented by the first line plus 2, never by 1 or 3 to line up under `{{`:
+  ```yaml
+  port_channel_facts_list: >-
+    {{ port_channel_facts_get_result.stdout
+      | regex_findall('<name>([0-9]+)</name>')
+      | map('int') | sort }}
+  ```
+- Check before finishing: `git ls-files -co --exclude-standard -- '*.yml' '*.yaml' | grep -v '^yangmodels/' | xargs awk 'match($0,/^ */){ if (RLENGTH%2==1 && $0 !~ /^ *$/) print FILENAME":"FNR }'` must print nothing.
 
 ## Language
 - create all comments and documentation in english

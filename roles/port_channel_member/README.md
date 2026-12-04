@@ -12,6 +12,7 @@ Write a port as port-channel member
 | `port_channel_member_description` | str | no |  | Interface description. Without a value it is not written. |
 | `port_channel_member_service_policy_out` | str | no | `QUEUE-OUT` | Name of the policy-map applied as output service-policy. |
 | `port_channel_member_enabled` | bool | no | `True` | Administrative state of the interface; false writes shutdown, true removes it. |
+| `port_channel_member_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 ## Example
 

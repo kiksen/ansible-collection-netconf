@@ -2,7 +2,11 @@
 
 Read the CDP and LLDP neighbors
 
-Has no parameters.
+The only parameter is the optional capability check.
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `neighbor_facts_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 Return values (set with set_fact):
 

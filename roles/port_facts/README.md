@@ -25,6 +25,7 @@ Fields of every entry: interface (str), kind (str), mode (str or null; access, t
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `port_facts_expand_vlans` | bool | no | `False` | List every tagged VLAN in tagged_vlans. Without it, runs of at least 4 consecutive VLANs are reported as ranges (e.g. 102-200) in tagged_vlan_ranges. |
+| `port_facts_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 ## Example
 

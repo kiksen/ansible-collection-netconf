@@ -1,0 +1,12 @@
+---
+# get_filter limits the module's before/after get-config (changed detection) to the site-cfg-data subtree.
+- name: "Write the site tag with edit-config on {{ wireless_site_tag_name }}"
+  ansible.netcommon.netconf_config:
+    target: running
+    get_filter: "{{ lookup('ansible.builtin.template', 'get_filter.xml.j2') }}"
+    content: "{{ lookup('ansible.builtin.template', 'site_tag.xml.j2') }}"
+  register: wireless_site_tag_edit_result
+  retries: 5
+  delay: 5
+  until: wireless_site_tag_edit_result is not failed or 'locked' not in (wireless_site_tag_edit_result.msg | default(''))
+  notify: netconf save config

@@ -1,0 +1,38 @@
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <site-cfg-data xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-wireless-site-cfg">
+    <site-tag-configs>
+{% if wireless_site_tag_state == 'absent' %}
+      <site-tag-config nc:operation="remove">
+        <site-tag-name>{{ wireless_site_tag_name }}</site-tag-name>
+      </site-tag-config>
+{% else %}
+      <site-tag-config nc:operation="replace">
+        <site-tag-name>{{ wireless_site_tag_name }}</site-tag-name>
+{% if wireless_site_tag_description is not none %}
+        <description>{{ wireless_site_tag_description }}</description>
+{% endif %}
+{% if wireless_site_tag_ap_join_profile is not none %}
+        <ap-join-profile>{{ wireless_site_tag_ap_join_profile }}</ap-join-profile>
+{% endif %}
+        <is-local-site>{{ wireless_site_tag_is_local_site | string | lower }}</is-local-site>
+{# flex-profile has a YANG when condition: only valid for non-local sites #}
+{% if not wireless_site_tag_is_local_site and wireless_site_tag_flex_profile is not none %}
+        <flex-profile>{{ wireless_site_tag_flex_profile }}</flex-profile>
+{% endif %}
+{#
+  NOTE FOR AGENTS: the commented-out items below are intentionally kept as reference for later use.
+  Do not delete them.
+
+  <fabric-control-plane-name>..</fabric-control-plane-name>
+  <image-download-profile-name>default</image-download-profile-name>
+  <arp-caching>true</arp-caching>
+  <dhcp-bcast>false</dhcp-bcast>
+  <fabric-mcast-ipv4-addr>232.255.255.1</fabric-mcast-ipv4-addr>
+  <load>0</load>
+  <wat-profile-name>..</wat-profile-name>
+#}
+      </site-tag-config>
+{% endif %}
+    </site-tag-configs>
+  </site-cfg-data>
+</config>

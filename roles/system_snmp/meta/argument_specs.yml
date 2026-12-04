@@ -1,0 +1,73 @@
+---
+argument_specs:
+  main:
+    short_description: Configure SNMPv3 only per NETCONF
+    description:
+      - Always uses security level priv (authentication and privacy together).
+      - Writes one SNMPv3 group with a view, the given SNMPv3 users and the given trap hosts.
+      - Removes all SNMP v1/v2c communities, all other groups, users and trap hosts. Contact, location and the enabled trap types stay as they are.
+      - SNMPv3 users are not part of the running config on IOS-XE. They are written, but already existing users cannot always be found and removed.
+      - Passwords are written in plain text and localized by the device, so users may report changed on every run.
+    options:
+      system_snmp_group:
+        type: str
+        required: false
+        default: GRP
+        description: Name of the SNMPv3 group.
+      system_snmp_view:
+        type: str
+        required: false
+        default: V3VIEW
+        description: Name of the read view of the group.
+      system_snmp_view_mib:
+        type: str
+        required: false
+        default: iso
+        description: MIB subtree that is included in the view.
+      system_snmp_acl:
+        type: str
+        required: false
+        default: null
+        description: Name of an ACL that limits the access of the group. Without a value no ACL is set.
+      system_snmp_users:
+        type: list
+        elements: dict
+        required: true
+        description: SNMPv3 users, all of them become members of the group.
+        options:
+          name:
+            type: str
+            required: true
+            description: User name.
+          auth_password:
+            type: str
+            required: true
+            no_log: true
+            description: Authentication password (SHA).
+          priv_password:
+            type: str
+            required: true
+            no_log: true
+            description: Privacy password (AES-128).
+      system_snmp_hosts:
+        type: list
+        elements: dict
+        required: false
+        default: []
+        description: Trap hosts. Every other trap host is removed.
+        options:
+          address:
+            type: str
+            required: true
+            description: IPv4 address of the trap receiver.
+          user:
+            type: str
+            required: true
+            description: Name of the SNMPv3 user used for the traps.
+      system_snmp_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

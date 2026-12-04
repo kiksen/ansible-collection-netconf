@@ -1,0 +1,23 @@
+---
+- name: Fail if the management user is only partly configured
+  ansible.builtin.assert:
+    that:
+      - >-
+        [wireless_ap_join_profile_username, wireless_ap_join_profile_password,
+        wireless_ap_join_profile_secret] | select | list | length in [0, 3]
+    fail_msg: wireless_ap_join_profile_username, _password and _secret must be set together and not be empty.
+    quiet: true
+
+# get_filter limits the module's before/after get-config (changed detection) to the ap-cfg-profiles subtree.
+- name: "Write the AP join profile with edit-config on {{ wireless_ap_join_profile_name }}"
+  ansible.netcommon.netconf_config:
+    target: running
+    get_filter: "{{ lookup('ansible.builtin.template', 'get_filter.xml.j2') }}"
+    content: "{{ lookup('ansible.builtin.template', 'ap_join_profile.xml.j2') }}"
+  # The task content contains passwords, so the output is hidden.
+  #no_log: true
+  register: wireless_ap_join_profile_edit_result
+  retries: 5
+  delay: 5
+  until: wireless_ap_join_profile_edit_result is not failed or 'locked' not in (wireless_ap_join_profile_edit_result.msg | default(''))
+  notify: netconf save config

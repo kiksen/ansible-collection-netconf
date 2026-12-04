@@ -1,0 +1,56 @@
+---
+argument_specs:
+  main:
+    short_description: Replace all local users per NETCONF
+    description:
+      - Writes the given users with their password and removes every other local user (username entries).
+      - The user of the NETCONF connection (ansible_user) must be in the list, otherwise the role fails before it changes anything.
+      - Per user either a plain text password or a ready hash is given, never both.
+      - A plain text password is written as secret type 0 and hashed by the device. The device stores a salted hash, so every run reports changed.
+      - A hash is written as it is and keeps the run idempotent.
+    options:
+      system_user_users:
+        type: list
+        elements: dict
+        required: true
+        description: Users that remain on the device.
+        mutually_exclusive:
+          - [password, secret]
+        required_one_of:
+          - [password, secret]
+        options:
+          name:
+            type: str
+            required: true
+            description: User name.
+          password:
+            type: str
+            required: false
+            no_log: true
+            description: Password in plain text. Keep it in an Ansible Vault. Mutually exclusive with secret.
+          secret:
+            type: str
+            required: false
+            no_log: true
+            description: Ready password hash as shown in the running config. Mutually exclusive with password.
+          secret_type:
+            type: int
+            required: false
+            default: 9
+            choices:
+              - 5
+              - 8
+              - 9
+            description: Hash type of secret (5 = MD5, 8 = PBKDF2, 9 = scrypt). Only used together with secret.
+          privilege:
+            type: int
+            required: false
+            default: 15
+            description: Privilege level of the user (0-15).
+      system_user_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

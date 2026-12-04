@@ -84,6 +84,16 @@ The `*_facts` roles return their data in `<role>_*` variables.
 | `kiksen.netconf.system_hostname` | Write the hostname of the device |
 | `kiksen.netconf.qos_policy_map` | Write class-maps and an egress policy-map |
 | `kiksen.netconf.write_mem` | Handler `netconf save config` (write memory), no parameters |
+| `kiksen.netconf.capability_facts` | Read the NETCONF capabilities, optional check of the modules a role needs (each role: `<role>_capabilities`, `[]` skips) |
+
+## Content - Wireless
+
+| Role | Purpose |
+| --- | --- |
+| `kiksen.netconf.wireless_flex_profile` | Replace or remove one flex profile, other flex profiles stay |
+| `kiksen.netconf.wireless_site_tag` | Replace or remove one site tag, other site tags stay |
+| `kiksen.netconf.wireless_rf_tag` | Replace or remove one RF tag, other RF tags stay |
+| `kiksen.netconf.wireless_ap_join_profile` | Replace or remove one AP join profile, other AP join profiles stay |
 
 Every role has its own `README.md` in `roles/<name>/` and a `meta/argument_specs.yml`
 (`ansible-doc -t role kiksen.netconf.port_access`) with parameters and return values.

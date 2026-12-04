@@ -7,6 +7,7 @@ Shut down a port
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `port_shutdown_interface` | str | yes |  | Interface name of the port, e.g. GigabitEthernet1/1/1. |
+| `port_shutdown_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 ## Example
 

@@ -1,0 +1,41 @@
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <rf-cfg-data xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-wireless-rf-cfg">
+    <rf-tags>
+{% if wireless_rf_tag_state == 'absent' %}
+      <rf-tag nc:operation="remove">
+        <tag-name>{{ wireless_rf_tag_name }}</tag-name>
+      </rf-tag>
+{% else %}
+      <rf-tag nc:operation="replace">
+        <tag-name>{{ wireless_rf_tag_name }}</tag-name>
+{% if wireless_rf_tag_description is not none %}
+        <description>{{ wireless_rf_tag_description }}</description>
+{% endif %}
+{% if wireless_rf_tag_dot11a_rf_profile is not none %}
+        <dot11a-rf-profile-name>{{ wireless_rf_tag_dot11a_rf_profile }}</dot11a-rf-profile-name>
+{% endif %}
+{% if wireless_rf_tag_dot11b_rf_profile is not none %}
+        <dot11b-rf-profile-name>{{ wireless_rf_tag_dot11b_rf_profile }}</dot11b-rf-profile-name>
+{% endif %}
+{% if wireless_rf_tag_dot11_6ghz_rf_profile is not none %}
+        <dot11-6ghz-rf-prof-name>{{ wireless_rf_tag_dot11_6ghz_rf_profile }}</dot11-6ghz-rf-prof-name>
+{% endif %}
+{#
+  NOTE FOR AGENTS: the commented-out items below are intentionally kept as reference for later use.
+  Do not delete them.
+
+  <ap-beam-state>ap-beam-state-boresight</ap-beam-state>
+  <rf-tag-radio-profiles>
+    <rf-tag-radio-profile>
+      <slot-id>..</slot-id>
+      <band-id>..</band-id>
+      <radio-profile-name>default-radio-profile</radio-profile-name>
+    </rf-tag-radio-profile>
+  </rf-tag-radio-profiles>
+  <urwb>..</urwb>
+#}
+      </rf-tag>
+{% endif %}
+    </rf-tags>
+  </rf-cfg-data>
+</config>

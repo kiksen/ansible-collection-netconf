@@ -1,0 +1,26 @@
+{% set system_user_wanted = system_user_users | map(attribute='name') | list %}
+{% set system_user_existing = system_user_read_result.stdout | regex_findall('<username[^>]*>[ \n\r\t]*<name>([^<]+)</name>') %}
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native">
+{% for system_user_item in system_user_users %}
+    <username nc:operation="replace">
+      <name>{{ system_user_item.name }}</name>
+      <privilege>{{ system_user_item.privilege | default(15) }}</privilege>
+      <secret>
+{% if system_user_item.secret is defined and system_user_item.secret is not none %}
+        <encryption>{{ system_user_item.secret_type | default(9) }}</encryption>
+        <secret>{{ system_user_item.secret }}</secret>
+{% else %}
+        <encryption>0</encryption>
+        <secret>{{ system_user_item.password }}</secret>
+{% endif %}
+      </secret>
+    </username>
+{% endfor %}
+{% for system_user_old in system_user_existing if system_user_old not in system_user_wanted %}
+    <username nc:operation="remove">
+      <name>{{ system_user_old }}</name>
+    </username>
+{% endfor %}
+  </native>
+</config>

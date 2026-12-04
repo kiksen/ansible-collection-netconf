@@ -1,0 +1,69 @@
+---
+argument_specs:
+  main:
+    short_description: Replace or remove one wireless AP join profile per NETCONF
+    description:
+      - Replaces the AP join profile with the given name completely (nc:operation replace), settings that are not given fall back to the device default.
+      - With state absent only this AP join profile is removed. All other AP join profiles stay as they are.
+    options:
+      wireless_ap_join_profile_name:
+        type: str
+        required: true
+        description: Name of the AP join profile.
+      wireless_ap_join_profile_state:
+        type: str
+        required: false
+        default: present
+        choices:
+          - present
+          - absent
+        description: present replaces the AP join profile, absent removes it.
+      wireless_ap_join_profile_description:
+        type: str
+        required: false
+        description: Description of the AP join profile.
+      wireless_ap_join_profile_led_state:
+        type: bool
+        required: false
+        description: LED of the access points on or off. Without a value the device default (on) applies.
+      wireless_ap_join_profile_country_code:
+        type: str
+        required: false
+        description: Two letter country code of the access points, e.g. de. Without a value the device default (unconfigured) applies.
+      wireless_ap_join_profile_username:
+        type: str
+        required: false
+        description: Management user of the access points (SSH, telnet, console). Needs password and secret as well, the device accepts only all three or none.
+      wireless_ap_join_profile_password:
+        type: str
+        required: false
+        no_log: true
+        description: Login password of the management user. Take it from a secret store (key vault), do not keep it in the repo.
+      wireless_ap_join_profile_password_type:
+        type: str
+        required: false
+        default: clear
+        choices:
+          - clear
+          - aes
+        description: clear means the password is given in plain text. aes means it is already AES encrypted.
+      wireless_ap_join_profile_secret:
+        type: str
+        required: false
+        no_log: true
+        description: Enable secret of the management user (privileged mode on the access point). Take it from a secret store.
+      wireless_ap_join_profile_secret_type:
+        type: str
+        required: false
+        default: clear
+        choices:
+          - clear
+          - aes
+        description: clear means the secret is given in plain text. aes means it is already AES encrypted.
+      wireless_ap_join_profile_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

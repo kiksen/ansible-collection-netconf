@@ -1,0 +1,26 @@
+---
+- name: Fail if the connection user is not in the user list (lockout protection)
+  ansible.builtin.assert:
+    that: ansible_user in (system_user_users | map(attribute='name') | list)
+    fail_msg: "The NETCONF user {{ ansible_user }} is not in system_user_users; the role would lock you out."
+    quiet: true
+
+- name: Read the existing local users
+  ansible.netcommon.netconf_get:
+    source: running
+    display: xml
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter.xml.j2') }}"
+  register: system_user_read_result
+
+# The user list contains passwords, so the output of this task is hidden.
+- name: Replace the users with edit-config (replace per user, remove the others)
+  ansible.netcommon.netconf_config:
+    target: running
+    get_filter: "{{ lookup('ansible.builtin.template', 'get_filter.xml.j2') }}"
+    content: "{{ lookup('ansible.builtin.template', 'users.xml.j2') }}"
+  register: system_user_edit_result
+  no_log: true
+  retries: 5
+  delay: 5
+  until: system_user_edit_result is not failed or 'locked' not in (system_user_edit_result.msg | default(''))
+  notify: netconf save config

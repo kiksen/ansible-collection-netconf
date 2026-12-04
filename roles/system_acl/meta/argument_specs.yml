@@ -1,0 +1,44 @@
+---
+argument_specs:
+  main:
+    short_description: Replace one standard ACL per NETCONF
+    description:
+      - Replaces the standard ACL with the given name completely. All other ACLs stay as they are.
+    options:
+      system_acl_name:
+        type: str
+        required: true
+        description: Name of the standard ACL, e.g. mgmt.
+      system_acl_rules:
+        type: list
+        elements: dict
+        required: true
+        description: Rules of the ACL in the given order.
+        options:
+          sequence:
+            type: int
+            required: false
+            description: Sequence number. Without a value the rule gets 10, 20, 30, ... by its position.
+          action:
+            type: str
+            required: false
+            default: permit
+            choices:
+              - permit
+              - deny
+            description: Action of the rule.
+          address:
+            type: str
+            required: true
+            description: Source, either the word any, a network address (with wildcard) or a single host address.
+          wildcard:
+            type: str
+            required: false
+            description: Wildcard mask, e.g. 0.0.0.255. Without a value the address is written as a single host.
+      system_acl_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

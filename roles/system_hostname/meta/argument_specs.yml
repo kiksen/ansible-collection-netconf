@@ -7,3 +7,10 @@ argument_specs:
         type: str
         required: true
         description: New hostname of the device, e.g. sw-access-01.
+      system_hostname_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

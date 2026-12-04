@@ -1,0 +1,6 @@
+---
+# Facts run (default): reads the capabilities. Check run: started by another role, see its meta/main.yml.
+capability_facts_check: false
+# Modules the calling role needs and its name for the error message (only in the check run).
+capability_facts_required: []
+capability_facts_role: unknown

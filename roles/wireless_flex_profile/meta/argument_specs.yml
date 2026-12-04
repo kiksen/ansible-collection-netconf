@@ -1,0 +1,62 @@
+---
+argument_specs:
+  main:
+    short_description: Replace or remove one wireless flex profile per NETCONF
+    description:
+      - Replaces the flex profile with the given name completely (nc:operation replace), settings that are not given fall back to the device default.
+      - With state absent only this flex profile is removed. All other flex profiles stay as they are.
+    options:
+      wireless_flex_profile_name:
+        type: str
+        required: true
+        description: Name of the flex profile, e.g. flex-default.
+      wireless_flex_profile_state:
+        type: str
+        required: false
+        default: present
+        choices:
+          - present
+          - absent
+        description: present replaces the flex profile, absent removes it.
+      wireless_flex_profile_description:
+        type: str
+        required: false
+        description: Description of the flex profile.
+      wireless_flex_profile_native_vlan_id:
+        type: int
+        required: false
+        description: Native VLAN of the access points (1-4094).
+      wireless_flex_profile_arp_caching:
+        type: bool
+        required: false
+        description: ARP caching on the access point. Without a value the device default (true) applies.
+      wireless_flex_profile_vlan_names:
+        type: list
+        elements: dict
+        required: false
+        default: []
+        description: VLAN names (or IDs as text) known to the flex profile.
+        options:
+          name:
+            type: str
+            required: true
+            description: VLAN name.
+          vlan_id:
+            type: int
+            required: false
+            description: VLAN ID (1-4096).
+          acl_in:
+            type: str
+            required: false
+            description: Ingress ACL of the VLAN.
+          acl_out:
+            type: str
+            required: false
+            description: Egress ACL of the VLAN.
+      wireless_flex_profile_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

@@ -5,4 +5,11 @@ argument_specs:
     description:
       - "port_channel_facts_list (list of str): all port-channels, e.g. Port-channel1, Port-channel2."
       - The list is sorted by number.
-    options: {}
+    options:
+      port_channel_facts_capabilities:
+        type: list
+        elements: str
+        required: false
+        description: >-
+          NETCONF modules the role needs. Checked against capability_facts_modules if the capability_facts role ran before.
+          The default lists the modules of the role. Set an empty list to skip the check.

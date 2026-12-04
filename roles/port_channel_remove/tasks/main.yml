@@ -17,8 +17,8 @@
   ansible.builtin.set_fact:
     port_channel_remove_member_list: >-
       {{ port_channel_remove_members_result.stdout
-         | regex_findall('<([A-Za-z]+)><name>([^<]+)</name>')
-         | map('join') | list }}
+        | regex_findall('<([A-Za-z]+)><name>([^<]+)</name>')
+        | map('join') | list }}
 
 - name: "Remove the channel-group from the members of {{ port_channel_remove_interface }}"
   ansible.netcommon.netconf_config:

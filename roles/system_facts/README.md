@@ -2,7 +2,11 @@
 
 Read the data of show version, show inventory and the stack
 
-Has no parameters.
+The only parameter is the optional capability check.
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `system_facts_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 Return values (set with set_fact):
 

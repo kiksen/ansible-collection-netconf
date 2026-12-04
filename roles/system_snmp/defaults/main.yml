@@ -1,0 +1,13 @@
+---
+# Required: system_snmp_users
+system_snmp_group: GRP
+system_snmp_view: V3VIEW
+system_snmp_view_mib: iso
+system_snmp_acl: null
+system_snmp_hosts: []
+
+# NETCONF modules the role needs. Checked against capability_facts_modules, if the capability_facts role ran before.
+# Set to [] to skip the check for this role.
+system_snmp_capabilities:
+  - Cisco-IOS-XE-native
+  - Cisco-IOS-XE-snmp

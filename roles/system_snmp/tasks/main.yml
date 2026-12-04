@@ -1,0 +1,20 @@
+---
+- name: Read the existing SNMP config
+  ansible.netcommon.netconf_get:
+    source: running
+    display: xml
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter.xml.j2') }}"
+  register: system_snmp_read_result
+
+# The user list contains passwords, so the output of this task is hidden.
+- name: Write SNMPv3 with edit-config (replace the wanted entries, remove all others)
+  ansible.netcommon.netconf_config:
+    target: running
+    get_filter: "{{ lookup('ansible.builtin.template', 'get_filter.xml.j2') }}"
+    content: "{{ lookup('ansible.builtin.template', 'snmp.xml.j2') }}"
+  register: system_snmp_edit_result
+  no_log: true
+  retries: 5
+  delay: 5
+  until: system_snmp_edit_result is not failed or 'locked' not in (system_snmp_edit_result.msg | default(''))
+  notify: netconf save config

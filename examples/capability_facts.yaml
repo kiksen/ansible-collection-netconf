@@ -1,0 +1,32 @@
+---
+- name: Read the NETCONF capabilities and print them
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    # Optional: after this run every other role checks the modules it needs
+    # and fails early if the device does not offer them. Without it the roles do not check.
+    - name: Read the capabilities
+      ansible.builtin.import_role:
+        name: kiksen.netconf.capability_facts
+
+    - debug:
+        msg:
+          #- "{{ capability_facts_uris }}"
+          - "{{ capability_facts_read_result }}"
+
+    - name: Show the number of capabilities
+      ansible.builtin.debug:
+        msg: "{{ capability_facts_uris | length }} capabilities, {{ capability_facts_modules | length }} modules"
+
+    - name: Show the wireless configuration modules
+      ansible.builtin.debug:
+        var: capability_facts_modules | select('search', 'wireless-.*-cfg') | list
+
+    # A role that needs a module the device lacks stops here with a clear message,
+    # e.g. a switch role against the wireless controller:
+    # - name: Switch role against the WLC
+    #   ansible.builtin.import_role:
+    #     name: kiksen.netconf.system_vlan
+    #   vars:
+    #     system_vlan_vlans: []

@@ -13,3 +13,8 @@ galaxy_info:
 
 dependencies:
   - role: kiksen.netconf.write_mem
+  - role: kiksen.netconf.capability_facts
+    vars:
+      capability_facts_role: port_shutdown
+      capability_facts_check: true
+      capability_facts_required: "{{ port_shutdown_capabilities }}"

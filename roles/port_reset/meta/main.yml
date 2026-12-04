@@ -12,4 +12,10 @@ galaxy_info:
         - all
 
 # No write_mem: the port ends in the state it started in, so there is nothing to save.
-dependencies: []
+dependencies:
+  - role: kiksen.netconf.write_mem
+  - role: kiksen.netconf.capability_facts
+    vars:
+      capability_facts_role: port_reset
+      capability_facts_check: true
+      capability_facts_required: "{{ port_reset_capabilities }}"

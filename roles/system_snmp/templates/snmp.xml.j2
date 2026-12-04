@@ -1,0 +1,97 @@
+{% set system_snmp_xml = system_snmp_read_result.stdout %}
+{% set system_snmp_old_communities = (system_snmp_xml | regex_findall('<community-config[^>]*>[ \n\r\t]*<name>([^<]+)</name>')) + (system_snmp_xml | regex_findall('<community [^>]*>[ \n\r\t]*<name>([^<]+)</name>')) %}
+{% set system_snmp_old_groups = system_snmp_xml | regex_findall('<group[^>]*>[ \n\r\t]*<id>([^<]+)</id>') %}
+{% set system_snmp_old_users = system_snmp_xml | regex_findall('<username>([^<]+)</username>[ \n\r\t]*<grpname>([^<]+)</grpname>') %}
+{% set system_snmp_old_hosts = system_snmp_xml | regex_findall('<ip-community>[ \n\r\t]*<ip-address>([^<]+)</ip-address>[ \n\r\t]*<community-or-user>([^<]+)</community-or-user>') %}
+{% set system_snmp_wanted_users = system_snmp_users | map(attribute='name') | list %}
+{% set system_snmp_wanted_hosts = [] %}
+{% for system_snmp_host in system_snmp_hosts %}
+{% set _ = system_snmp_wanted_hosts.append([system_snmp_host.address, system_snmp_host.user]) %}
+{% endfor %}
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native">
+    <snmp-server>
+{# SNMP v1/v2c: remove every community #}
+{% for system_snmp_old in system_snmp_old_communities %}
+      <community-config xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp" nc:operation="remove">
+        <name>{{ system_snmp_old }}</name>
+      </community-config>
+{% endfor %}
+{# Trap hosts: remove everything that is not wanted, v1/v2c hosts are removed with their community #}
+{% for system_snmp_old in system_snmp_old_hosts if [system_snmp_old[0], system_snmp_old[1]] not in system_snmp_wanted_hosts %}
+      <host-config xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">
+        <ip-community nc:operation="remove">
+          <ip-address>{{ system_snmp_old[0] }}</ip-address>
+          <community-or-user>{{ system_snmp_old[1] }}</community-or-user>
+        </ip-community>
+      </host-config>
+{% endfor %}
+{% if system_snmp_hosts | length > 0 %}
+      <host-config xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">
+{% for system_snmp_host in system_snmp_hosts %}
+        <ip-community nc:operation="replace">
+          <ip-address>{{ system_snmp_host.address }}</ip-address>
+          <community-or-user>{{ system_snmp_host.user }}</community-or-user>
+          <version>3</version>
+          <security-level>priv</security-level>
+        </ip-community>
+{% endfor %}
+      </host-config>
+{% endif %}
+{# Users that are not wanted #}
+{% for system_snmp_old in system_snmp_old_users if system_snmp_old[0] not in system_snmp_wanted_users or system_snmp_old[1] != system_snmp_group %}
+      <user xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">
+        <names nc:operation="remove">
+          <username>{{ system_snmp_old[0] }}</username>
+          <grpname>{{ system_snmp_old[1] }}</grpname>
+        </names>
+      </user>
+{% endfor %}
+{# Groups that are not wanted #}
+{% for system_snmp_old in system_snmp_old_groups if system_snmp_old != system_snmp_group %}
+      <group xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp" nc:operation="remove">
+        <id>{{ system_snmp_old }}</id>
+      </group>
+{% endfor %}
+      <view xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp" nc:operation="replace">
+        <name>{{ system_snmp_view }}</name>
+        <mib>{{ system_snmp_view_mib }}</mib>
+        <inc-exl>included</inc-exl>
+      </view>
+      <group xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp" nc:operation="replace">
+        <id>{{ system_snmp_group }}</id>
+        <v3>
+          <security-level-list-config>
+            <security-level>priv</security-level>
+            <read>{{ system_snmp_view }}</read>
+{% if system_snmp_acl is not none %}
+            <access-config>
+              <acl-name>{{ system_snmp_acl }}</acl-name>
+            </access-config>
+{% endif %}
+          </security-level-list-config>
+        </v3>
+      </group>
+{% for system_snmp_user in system_snmp_users %}
+      <user xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-snmp">
+        <names nc:operation="replace">
+          <username>{{ system_snmp_user.name }}</username>
+          <grpname>{{ system_snmp_group }}</grpname>
+          <v3>
+            <auth-config>
+              <algorithm>sha</algorithm>
+              <password>{{ system_snmp_user.auth_password }}</password>
+              <priv-config>
+                <aes>
+                  <algorithm>128</algorithm>
+                  <password>{{ system_snmp_user.priv_password }}</password>
+                </aes>
+              </priv-config>
+            </auth-config>
+          </v3>
+        </names>
+      </user>
+{% endfor %}
+    </snmp-server>
+  </native>
+</config>

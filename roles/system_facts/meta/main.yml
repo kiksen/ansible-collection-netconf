@@ -13,4 +13,9 @@ galaxy_info:
       versions:
         - all
 
-dependencies: []
+dependencies:
+  - role: kiksen.netconf.capability_facts
+    vars:
+      capability_facts_role: system_facts
+      capability_facts_check: true
+      capability_facts_required: "{{ system_facts_capabilities }}"

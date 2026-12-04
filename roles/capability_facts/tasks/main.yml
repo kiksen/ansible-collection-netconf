@@ -1,0 +1,43 @@
+---
+# Two modes in one role:
+#   1. capability_facts_check is false: read the capabilities and store them (the facts run).
+#   2. capability_facts_check is true (started by another role): check capability_facts_required against
+#      capability_facts_modules. Without a facts run, or with an empty list, this role does nothing.
+
+# One read of the monitoring model. display json avoids a parser.
+# The hello capabilities do not list every model (the wireless models are missing),
+# the schema list does, so the module names of both are merged.
+- name: Read the NETCONF capabilities and schemas
+  ansible.netcommon.netconf_get:
+    display: json
+    filter: "{{ lookup('ansible.builtin.template', 'get_filter.xml.j2') }}"
+  register: capability_facts_read_result
+  when: not capability_facts_check
+
+# The converter returns a string or dict for one entry and a list for several, so the values are normalized.
+- name: Store the capabilities
+  ansible.builtin.set_fact:
+    capability_facts_uris: "{{ [capability_facts_items] if capability_facts_items is string else capability_facts_items }}"
+    capability_facts_modules: "{{ (capability_facts_capability_modules + capability_facts_schema_modules) | unique | sort }}"
+  vars:
+    capability_facts_state: "{{ capability_facts_read_result.output['data']['netconf-state'] }}"
+    capability_facts_items: "{{ capability_facts_state['capabilities']['capability'] }}"
+    capability_facts_raw_schemas: "{{ capability_facts_state['schemas']['schema'] }}"
+    capability_facts_schemas: "{{ [capability_facts_raw_schemas] if capability_facts_raw_schemas is mapping else capability_facts_raw_schemas }}"
+    capability_facts_capability_modules: "{{ capability_facts_items | map('regex_findall', 'module=([^&]+)') | flatten }}"
+    capability_facts_schema_modules: "{{ capability_facts_schemas | map(attribute='identifier') | list }}"
+  when: not capability_facts_check
+
+- name: Fail if the device lacks a module needed by the role
+  ansible.builtin.assert:
+    that: capability_facts_missing | length == 0
+    fail_msg: >-
+      The device does not offer the NETCONF module(s) {{ capability_facts_missing | join(', ') }}
+      needed by the role {{ capability_facts_role }}.
+    quiet: true
+  vars:
+    capability_facts_missing: "{{ capability_facts_required | reject('in', capability_facts_modules) | list }}"
+  when:
+    - capability_facts_check
+    - capability_facts_required | length > 0
+    - capability_facts_modules | default([]) | length > 0

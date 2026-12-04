@@ -7,6 +7,7 @@ Write the hostname of the device per NETCONF
 | Name | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `system_hostname_name` | str | yes |  | New hostname of the device, e.g. sw-access-01. |
+| `system_hostname_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |
 
 ## Example
 
