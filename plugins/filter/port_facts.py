@@ -11,6 +11,8 @@ VLAN_MIN = 1
 VLAN_MAX = 4094
 # Runs of at least this many consecutive VLANs are reported as a range.
 MIN_RANGE = 4
+# Access VLAN and native VLAN of a port in access or trunk mode when none is set.
+DEFAULT_VLAN = 1
 
 # Interface containers below native/interface that carry no switchport facts.
 _SKIPPED_TYPES = frozenset({"Vlan", "Loopback", "Tunnel", "Null", "BDI"})
@@ -24,6 +26,19 @@ class Kind(StrEnum):
     MEMBER = "member"
     CHANNEL = "channel"
     UNCONFIGURED = "unconfigured"
+
+
+class SwitchportMode(StrEnum):
+    """How the VLANs run on a port (``switchport mode``), independent of ``kind``.
+
+    ``none`` means nothing usable is configured (the device default applies,
+    which is dynamic auto) or an unsupported mode such as dot1q-tunnel is set.
+    """
+
+    ACCESS = "access"
+    TRUNK = "trunk"
+    DYNAMIC = "dynamic"
+    NONE = "none"
 
 
 class Mode(StrEnum):
@@ -40,6 +55,7 @@ class PortFacts:
 
     interface: str
     kind: Kind
+    switchport_mode: SwitchportMode
     mode: Mode | None
     description: str | None
     enabled: bool
@@ -48,9 +64,17 @@ class PortFacts:
     tagged_vlans: list[int] | None
     tagged_vlan_ranges: list[str] | None
     vlan_has_range: bool
-    no_cdp_enable: bool
-    no_lldp_transmit: bool
-    no_lldp_receive: bool
+    # CDP and LLDP mirror the XML leaves cdp/enable, lldp/transmit and
+    # lldp/receive. They are true only if the leaf is "true"; a missing leaf is false.
+    cdp_enable: bool
+    lldp_transmit: bool
+    lldp_receive: bool
+    # switchport_nonegotiate: true if the empty leaf switchport-config/switchport/
+    #   nonegotiate is present ("switchport nonegotiate"), otherwise false.
+    switchport_nonegotiate: bool
+    # ip_dhcp_snooping_trust: true if the empty leaf ip/dhcp/snooping/trust is
+    #   present ("ip dhcp snooping trust"), otherwise false.
+    ip_dhcp_snooping_trust: bool
     channel_group: int | None
     channel_group_mode: str | None
 
@@ -140,21 +164,28 @@ def _allowed_vlans(trunk: Element | None) -> tuple[Mode, list[int] | None]:
     return Mode.TAGGED, sorted(listed)
 
 
-def _switchport_mode(switchport: Element | None) -> str | None:
-    """Return 'access' or 'trunk' from the switchport config, inferring a missing mode."""
+def _switchport_mode(switchport: Element | None) -> SwitchportMode:
+    """Return the switchport mode, inferring a missing explicit mode.
+
+    An explicit ``mode`` wins (trunk, access, dynamic). Without one, a bare
+    trunk or access child decides. Everything else (nothing configured,
+    dot1q-tunnel, private-vlan) is ``none``.
+    """
     if switchport is None:
-        return None
+        return SwitchportMode.NONE
     explicit = switchport.find("{*}mode")
     if explicit is not None:
         if explicit.find("{*}trunk") is not None:
-            return "trunk"
+            return SwitchportMode.TRUNK
         if explicit.find("{*}access") is not None:
-            return "access"
+            return SwitchportMode.ACCESS
+        if explicit.find("{*}dynamic") is not None:
+            return SwitchportMode.DYNAMIC
     if switchport.find("{*}trunk") is not None:
-        return "trunk"
+        return SwitchportMode.TRUNK
     if switchport.find("{*}access") is not None:
-        return "access"
-    return None
+        return SwitchportMode.ACCESS
+    return SwitchportMode.NONE
 
 
 def _parse_interface(entry: Element, expand: bool) -> PortFacts:
@@ -170,19 +201,13 @@ def _parse_interface(entry: Element, expand: bool) -> PortFacts:
     mode: Mode | None = None
     untagged: int | None = None
     tagged: list[int] | None = None
-    if sw_mode == "access":
+    if sw_mode == SwitchportMode.ACCESS:
         mode = Mode.ACCESS
         untagged = _int(switchport, "{*}access/{*}vlan/{*}vlan")
-    elif sw_mode == "trunk":
+    elif sw_mode == SwitchportMode.TRUNK:
         trunk = switchport.find("{*}trunk") if switchport is not None else None
         untagged = _int(trunk, "{*}native/{*}vlan/{*}vlan-id")
         mode, tagged = _allowed_vlans(trunk)
-        if tagged is not None and untagged is not None:
-            tagged = [vlan for vlan in tagged if vlan != untagged]
-    ranges: list[str] | None = None
-    if tagged is not None:
-        singles, ranges = ([*tagged], []) if expand else split_ranges(tagged)
-        tagged = singles
 
     group = entry.find("{*}channel-group")
     group_number = _int(group, "{*}number")
@@ -190,16 +215,33 @@ def _parse_interface(entry: Element, expand: bool) -> PortFacts:
         kind = Kind.CHANNEL
     elif group_number is not None:
         kind = Kind.MEMBER
-    elif sw_mode == "trunk":
+    elif sw_mode == SwitchportMode.TRUNK:
         kind = Kind.TRUNK
-    elif sw_mode == "access":
+    elif sw_mode == SwitchportMode.ACCESS:
         kind = Kind.ACCESS
     else:
         kind = Kind.UNCONFIGURED
 
+    # Every port in access or trunk mode (so also port-channels and members)
+    # without an explicit access/native VLAN uses the default VLAN 1.
+    if sw_mode in (SwitchportMode.ACCESS, SwitchportMode.TRUNK) and untagged is None:
+        untagged = DEFAULT_VLAN
+    # The native VLAN stays in tagged_vlans: on Cisco the allowed list is an
+    # allow-list that has to contain the native VLAN as well.
+    ranges: list[str] | None = None
+    if tagged is not None:
+        singles, ranges = ([*tagged], []) if expand else split_ranges(tagged)
+        tagged = singles
+
+    nonegotiate = (
+        switchport is not None and switchport.find("{*}nonegotiate") is not None
+    )
+    trust = entry.find("{*}ip/{*}dhcp/{*}snooping/{*}trust") is not None
+
     return PortFacts(
         interface=name,
         kind=kind,
+        switchport_mode=sw_mode,
         mode=mode,
         description=_text(entry, "{*}description"),
         enabled=entry.find("{*}shutdown") is None,
@@ -208,9 +250,11 @@ def _parse_interface(entry: Element, expand: bool) -> PortFacts:
         tagged_vlans=tagged,
         tagged_vlan_ranges=ranges,
         vlan_has_range=bool(ranges),
-        no_cdp_enable=_text(entry, "{*}cdp/{*}enable") == "false",
-        no_lldp_transmit=_text(entry, "{*}lldp/{*}transmit") == "false",
-        no_lldp_receive=_text(entry, "{*}lldp/{*}receive") == "false",
+        cdp_enable=_text(entry, "{*}cdp/{*}enable") == "true",
+        lldp_transmit=_text(entry, "{*}lldp/{*}transmit") == "true",
+        lldp_receive=_text(entry, "{*}lldp/{*}receive") == "true",
+        switchport_nonegotiate=nonegotiate,
+        ip_dhcp_snooping_trust=trust,
         channel_group=group_number,
         channel_group_mode=_text(group, "{*}mode"),
     )

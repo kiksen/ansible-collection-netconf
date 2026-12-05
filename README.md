@@ -65,8 +65,7 @@ connectivity. Change the templates if you want another configuration.
 
 | Role | Purpose |
 | --- | --- |
-| `kiksen.netconf.port_facts` | Read all ports, grouped by kind of port. Useful to write existing device data to NetBox or other systems, or to rewrite the existing configuration with exactly the configuration from the Jinja templates defined here. |
-| `kiksen.netconf.port_channel_facts` | Read all port-channels as a list |
+| `kiksen.netconf.port_facts` | Read all ports, grouped by kind of port. Also returns the port-channel names as `port_facts_channel_names`. Useful to write existing device data to NetBox or other systems, or to rewrite the existing configuration with exactly the configuration from the Jinja templates defined here. |
 
 The `*_facts` roles return their data in `<role>_*` variables.
 

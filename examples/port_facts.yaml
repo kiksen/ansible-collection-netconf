@@ -1,0 +1,25 @@
+---
+- name: Example - read all ports and group them by kind
+  hosts: switch
+  gather_facts: false
+
+  vars:
+    dump: "" # -e dump=<name> writes all ports as JSON to xml_example/<name>.json
+
+  roles:
+    - role: kiksen.netconf.port_facts
+
+  tasks:
+
+    - ansible.builtin.include_role:
+        name: kiksen.netconf.port_facts
+
+# port_facts_all (list of dict): every interface; fields are listed below.
+# port_facts_access (list of dict): entries of kind access.
+# port_facts_trunk (list of dict): entries of kind trunk.
+# port_facts_member (list of dict): entries of kind member (port-channel members).
+# port_facts_channel (list of dict): entries of kind channel (Port-channel interfaces).
+# port_facts_unconfigured (list of dict): entries of kind unconfigured (no switchport mode, no channel-group).
+
+    - ansible.builtin.debug:
+        msg: "{{ port_facts_trunk }}"

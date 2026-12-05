@@ -1,7 +1,0 @@
----
-# No parameters. Result: port_channel_facts_list
-
-# NETCONF modules the role needs. Checked against capability_facts_modules, if the capability_facts role ran before.
-# Set to [] to skip the check for this role.
-port_channel_facts_capabilities:
-  - Cisco-IOS-XE-native

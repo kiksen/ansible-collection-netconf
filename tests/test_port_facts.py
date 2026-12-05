@@ -48,21 +48,41 @@ def test_access_port_without_voice_vlan_is_none(
 
 
 def test_cdp_lldp_flags(ports: dict[str, dict[str, object]]) -> None:
-    """Disabled CDP and LLDP are reported as no_* flags."""
-    port = ports["GigabitEthernet1/0/4"]
-    assert port["no_cdp_enable"] is True
-    assert port["no_lldp_transmit"] is True
-    assert port["no_lldp_receive"] is True
-    assert ports["GigabitEthernet1/0/2"]["no_cdp_enable"] is False
+    """CDP and LLDP are false for a false leaf and for a missing leaf."""
+    assert ports["GigabitEthernet1/0/4"]["cdp_enable"] is False  # leaf false
+    assert ports["GigabitEthernet1/0/4"]["lldp_transmit"] is False
+    assert ports["GigabitEthernet1/0/4"]["lldp_receive"] is False
+    assert ports["GigabitEthernet1/0/2"]["cdp_enable"] is False  # leaf missing
+    assert ports["GigabitEthernet1/0/2"]["lldp_transmit"] is False
+    assert ports["GigabitEthernet1/0/2"]["lldp_receive"] is False
 
 
-def test_trunk_native_vlan_is_not_tagged(ports: dict[str, dict[str, object]]) -> None:
-    """The native VLAN is untagged and removed from the tagged list."""
+def test_cdp_lldp_true_leaves() -> None:
+    """CDP and LLDP are true only when the XML leaves are true."""
+    xml = """
+    <data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+      <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native"><interface>
+        <GigabitEthernet><name>1/0/9</name>
+          <cdp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-cdp">
+            <enable>true</enable></cdp>
+          <lldp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-lldp">
+            <transmit>true</transmit><receive>false</receive></lldp>
+        </GigabitEthernet>
+      </interface></native>
+    </data>"""
+    port = port_facts(xml)[0]
+    assert port["cdp_enable"] is True
+    assert port["lldp_transmit"] is True
+    assert port["lldp_receive"] is False
+
+
+def test_trunk_native_vlan_stays_in_tagged(ports: dict[str, dict[str, object]]) -> None:
+    """The native VLAN is untagged and stays in the tagged (allow) list."""
     port = ports["GigabitEthernet1/0/6"]
     assert port["kind"] == "trunk"
     assert port["mode"] == "tagged"
     assert port["untagged_vlan"] == 100
-    assert port["tagged_vlans"] == [200, 300]
+    assert port["tagged_vlans"] == [100, 200, 300]
 
 
 def test_trunk_without_allowed_is_tagged_all(
@@ -89,8 +109,8 @@ def test_member_reports_channel_group(ports: dict[str, dict[str, object]]) -> No
 def test_port_channels(ports: dict[str, dict[str, object]]) -> None:
     """Port-channels are kind channel; mode is inferred without explicit mode."""
     assert ports["Port-channel2"]["kind"] == "channel"
-    assert ports["Port-channel2"]["tagged_vlans"] == [5, 100, 204, 205]
-    assert ports["Port-channel2"]["tagged_vlan_ranges"] == ["102-200"]
+    assert ports["Port-channel2"]["tagged_vlans"] == [5, 204, 205]
+    assert ports["Port-channel2"]["tagged_vlan_ranges"] == ["100-200"]
     assert ports["Port-channel2"]["vlan_has_range"] is True
     assert ports["Port-channel30"]["mode"] == "access"
     assert ports["Port-channel30"]["untagged_vlan"] == 123
@@ -156,7 +176,7 @@ def test_expand_lists_every_vlan() -> None:
         for port in port_facts(_EXAMPLE.read_text(), expand=True)
     }
     port = result["Port-channel2"]
-    assert port["tagged_vlans"] == [5, *range(100, 101), *range(102, 201), 204, 205]
+    assert port["tagged_vlans"] == [5, *range(100, 201), 204, 205]
     assert port["tagged_vlan_ranges"] == []
     assert port["vlan_has_range"] is False
 
@@ -191,3 +211,143 @@ def test_enabled_flag_follows_shutdown_element() -> None:
     assert port_facts(xml)[0]["enabled"] is True
     shut = xml.replace("<name>1/0/9</name>", "<name>1/0/9</name><shutdown/>")
     assert port_facts(shut)[0]["enabled"] is False
+
+
+_NEG = "http://cisco.com/ns/yang/Cisco-IOS-XE-switch"
+
+
+def _single(mode: str, extra: str) -> dict[str, object]:
+    """Parse one inline port of the given mode with extra interface children."""
+    xml = f"""
+    <data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+      <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native"><interface>
+        <GigabitEthernet><name>1/0/9</name>{extra}</GigabitEthernet>
+      </interface></native>
+    </data>"""
+    xml = xml.replace(
+        "<name>1/0/9</name>",
+        f'<name>1/0/9</name><switchport-config><switchport><mode xmlns="{_NEG}">'
+        f"<{mode}/></mode></switchport></switchport-config>",
+    )
+    return port_facts(xml)[0]
+
+
+def test_nonegotiate_and_trust_from_lab(
+    ports: dict[str, dict[str, object]],
+) -> None:
+    """switchport_nonegotiate and ip_dhcp_snooping_trust mirror the XML leaves."""
+    assert ports["GigabitEthernet1/0/2"]["switchport_nonegotiate"] is False
+    assert ports["GigabitEthernet1/0/4"]["switchport_nonegotiate"] is True
+    assert ports["GigabitEthernet1/0/8"]["switchport_nonegotiate"] is True
+    assert ports["GigabitEthernet1/0/6"]["switchport_nonegotiate"] is False
+    assert ports["GigabitEthernet1/0/2"]["ip_dhcp_snooping_trust"] is False
+    assert ports["GigabitEthernet1/0/6"]["ip_dhcp_snooping_trust"] is True
+    assert ports["GigabitEthernet1/0/7"]["ip_dhcp_snooping_trust"] is True
+    assert ports["Port-channel2"]["ip_dhcp_snooping_trust"] is True
+
+
+def test_switchport_mode_from_lab(ports: dict[str, dict[str, object]]) -> None:
+    """switchport_mode is independent of kind and also set for channels and members."""
+    expected = {
+        "GigabitEthernet1/0/1": "none",
+        "GigabitEthernet1/0/2": "access",
+        "GigabitEthernet1/0/6": "trunk",
+        "GigabitEthernet1/0/7": "trunk",
+        "Port-channel2": "trunk",
+        "Port-channel30": "access",
+        "Port-channel7": "none",
+    }
+    for name, mode in expected.items():
+        assert ports[name]["switchport_mode"] == mode, name
+
+
+def test_trust_without_leaf_is_false() -> None:
+    """A port without the trust leaf reports false, in any mode."""
+    for mode in ("trunk", "access"):
+        assert _single(mode, "")["ip_dhcp_snooping_trust"] is False
+
+
+def test_trust_leaf_is_true_in_any_mode() -> None:
+    """The trust leaf gives true for access and trunk alike."""
+    trust = (
+        '<ip><dhcp><snooping xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-dhcp">'
+        "<trust/></snooping></dhcp></ip>"
+    )
+    for mode in ("trunk", "access"):
+        assert _single(mode, trust)["ip_dhcp_snooping_trust"] is True
+
+
+def test_trunk_without_native_vlan_defaults_to_one() -> None:
+    """A trunk without a native VLAN reports untagged_vlan 1, not null."""
+    port = _single("trunk", "")
+    assert port["kind"] == "trunk"
+    assert port["untagged_vlan"] == 1
+
+
+def test_port_channel_without_native_vlan_defaults_to_one() -> None:
+    """A port-channel in trunk mode without a native VLAN reports untagged_vlan 1."""
+    xml = f"""
+    <data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+      <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native"><interface>
+        <Port-channel><name>9</name><switchport-config><switchport>
+          <mode xmlns="{_NEG}"><trunk/></mode>
+        </switchport></switchport-config></Port-channel>
+      </interface></native>
+    </data>"""
+    port = port_facts(xml)[0]
+    assert port["kind"] == "channel"
+    assert port["untagged_vlan"] == 1
+
+
+def test_port_channel_access_with_trust() -> None:
+    """A port-channel in access mode with trust sets the access flags."""
+    xml = f"""
+    <data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+      <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native"><interface>
+        <Port-channel><name>9</name><switchport-config><switchport>
+          <mode xmlns="{_NEG}"><access/></mode>
+        </switchport></switchport-config>
+        <ip><dhcp><snooping xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-dhcp">
+          <trust/></snooping></dhcp></ip></Port-channel>
+      </interface></native>
+    </data>"""
+    port = port_facts(xml)[0]
+    assert port["kind"] == "channel"
+    assert port["switchport_mode"] == "access"
+    assert port["ip_dhcp_snooping_trust"] is True
+    assert port["switchport_nonegotiate"] is False
+    assert port["untagged_vlan"] == 1
+
+
+def test_dynamic_mode() -> None:
+    """An explicit dynamic mode has no VLAN facts and no flags."""
+    xml = f"""
+    <data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+      <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native"><interface>
+        <GigabitEthernet><name>1/0/9</name><switchport-config><switchport>
+          <mode xmlns="{_NEG}"><dynamic>auto</dynamic></mode>
+        </switchport></switchport-config></GigabitEthernet>
+      </interface></native>
+    </data>"""
+    port = port_facts(xml)[0]
+    assert port["switchport_mode"] == "dynamic"
+    assert port["kind"] == "unconfigured"
+    assert port["mode"] is None
+    assert port["untagged_vlan"] is None
+    assert port["switchport_nonegotiate"] is False
+
+
+def test_access_without_vlan_defaults_to_one() -> None:
+    """An access port without an access VLAN reports untagged_vlan 1."""
+    port = _single("access", "")
+    assert port["untagged_vlan"] == 1
+
+
+def test_other_dhcp_snooping_config_is_not_trust() -> None:
+    """Other ip dhcp snooping settings (e.g. limit rate) do not count as trust."""
+    limit = (
+        '<ip><dhcp><snooping xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-dhcp">'
+        "<limit><rate>123</rate></limit></snooping></dhcp></ip>"
+    )
+    for mode in ("trunk", "access"):
+        assert _single(mode, limit)["ip_dhcp_snooping_trust"] is False

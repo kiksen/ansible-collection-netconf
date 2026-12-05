@@ -11,13 +11,47 @@ argument_specs:
       - "port_facts_member (list of dict): entries of kind member (port-channel members)."
       - "port_facts_channel (list of dict): entries of kind channel (Port-channel interfaces)."
       - "port_facts_unconfigured (list of dict): entries of kind unconfigured (no switchport mode, no channel-group)."
+      - "port_facts_channel_names (list of str): names of all port-channels, e.g. Port-channel1, Port-channel2, sorted by number."
+      - "Interfaces that are skipped: Vlan, Loopback, Tunnel, Null and BDI interfaces and sub-interfaces (name with a dot)."
       - >-
-        Fields of every entry: interface (str), kind (str), mode (str or null; access, tagged,
-        tagged-all), description (str or null), enabled (bool, false when shut down),
-        untagged_vlan (int or null; the native VLAN on trunks), voice_vlan (int or null),
-        tagged_vlans (list of int or null; without the native VLAN), tagged_vlan_ranges (list of
-        str or null), vlan_has_range (bool), no_cdp_enable (bool), no_lldp_transmit (bool),
-        no_lldp_receive (bool), channel_group (int or null), channel_group_mode (str or null).
+        kind is decided in this order: Port-channel interface -> channel; has a channel-group -> member (even if it
+        also holds access or trunk settings); switchport mode trunk -> trunk; switchport mode access -> access;
+        otherwise unconfigured.
+      - "Fields of every entry (all fields are always present, a field that does not apply is null or false):"
+      - "interface (str): full name, e.g. GigabitEthernet1/0/6 or Port-channel2."
+      - >-
+        kind (str): type and role of the port: access (physical access port), trunk (physical trunk port), member
+        (physical channel member), channel (virtual Port-channel, switchport_mode is access or trunk) or
+        unconfigured (physical, no switchport mode).
+      - >-
+        switchport_mode (str): how the VLANs run on the port, independent of kind: access, trunk, dynamic
+        (switchport mode dynamic auto/desirable) or none (nothing usable configured, device default applies).
+      - >-
+        mode (str or null): access for an access port, tagged for a trunk with an allowed VLAN list (also an empty
+        list), tagged-all for a trunk that allows all VLANs, null for a port without switchport mode.
+        Member and channel entries carry the mode of their own switchport configuration.
+      - "description (str or null): interface description."
+      - "enabled (bool): false if the port is shut down."
+      - >-
+        untagged_vlan (int or null): the access VLAN of an access port, or the native VLAN of a trunk (1 for every port with switchport_mode
+        access or trunk, including port-channels and members, if none is configured). null for dynamic and none.
+      - "voice_vlan (int or null): voice VLAN of an access port."
+      - >-
+        tagged_vlans (list of int or null): allowed VLANs of a trunk, sorted. The native VLAN stays in the list (allow-list). null for
+        tagged-all and for ports without trunk. An empty list means that no VLAN is allowed. Runs of at least 4
+        consecutive VLANs are not listed here unless port_facts_expand_vlans is true, they are in tagged_vlan_ranges.
+      - >-
+        tagged_vlan_ranges (list of str or null): runs of at least 4 consecutive allowed VLANs as '100-200'. An empty
+        list if the trunk has none (and always with port_facts_expand_vlans true). null for tagged-all and for ports
+        without trunk.
+      - "vlan_has_range (bool): true if tagged_vlan_ranges is not empty."
+      - "cdp_enable (bool): value of the cdp enable leaf; true only if it is true, false if it is false or missing."
+      - "lldp_transmit (bool): value of the lldp transmit leaf; true only if it is true, false if it is false or missing."
+      - "lldp_receive (bool): value of the lldp receive leaf; true only if it is true, false if it is false or missing."
+      - "switchport_nonegotiate (bool): true if switchport nonegotiate is set, otherwise false."
+      - "ip_dhcp_snooping_trust (bool): true if ip dhcp snooping trust is set, otherwise false."
+      - "channel_group (int or null): number of the channel-group of a member, null for every other port."
+      - "channel_group_mode (str or null): channel-group mode of a member, e.g. active, passive, on."
     options:
       port_facts_expand_vlans:
         type: bool
@@ -25,7 +59,7 @@ argument_specs:
         default: false
         description: >-
           List every tagged VLAN in tagged_vlans. Without it, runs of at least 4
-          consecutive VLANs are reported as ranges (e.g. 102-200) in tagged_vlan_ranges.
+          consecutive VLANs are reported as ranges (e.g. 100-200) in tagged_vlan_ranges.
       port_facts_capabilities:
         type: list
         elements: str

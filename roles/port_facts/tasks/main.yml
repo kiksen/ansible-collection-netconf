@@ -18,3 +18,10 @@
     port_facts_member: "{{ port_facts_all | selectattr('kind', 'eq', 'member') | list }}"
     port_facts_channel: "{{ port_facts_all | selectattr('kind', 'eq', 'channel') | list }}"
     port_facts_unconfigured: "{{ port_facts_all | selectattr('kind', 'eq', 'unconfigured') | list }}"
+
+- name: Build the sorted port-channel name list
+  ansible.builtin.set_fact:
+    port_facts_channel_names: >-
+      {{ port_facts_channel | map(attribute='interface')
+        | map('regex_replace', '^Port-channel', '') | map('int') | sort
+        | map('regex_replace', '^', 'Port-channel') | list }}

@@ -22,22 +22,25 @@ One list. Each entry is one interface, a dict with **exactly these 14 keys**
 | key | type | meaning |
 |---|---|---|
 | `interface` | str | full interface name, e.g. `GigabitEthernet1/0/2`, `Port-channel30` (no abbreviation, no space) |
-| `kind` | str | `access`, `trunk`, `member`, `channel` or `unconfigured` |
+| `kind` | str | type and role: `access`, `trunk` (physical), `member` (physical channel member), `channel` (virtual Port-channel) or `unconfigured` |
+| `switchport_mode` | str | `access`, `trunk`, `dynamic` or `none` (rule 4.1) |
 | `mode` | str or null | `access`, `tagged`, `tagged-all` (NetBox names) or null |
 | `description` | str or null | text of the `description` line, stripped |
-| `untagged_vlan` | int or null | access VLAN (access) or native VLAN (trunk) |
+| `untagged_vlan` | int or null | access VLAN (access) or native VLAN (trunk), default 1 in both modes if not configured; null for dynamic and none |
 | `voice_vlan` | int or null | voice VLAN |
 | `tagged_vlans` | list[int] or null | single tagged VLANs, ascending |
 | `tagged_vlan_ranges` | list[str] or null | ranges as `"102-200"` |
 | `vlan_has_range` | bool | `tagged_vlan_ranges` is not empty |
-| `no_cdp_enable` | bool | CDP is disabled on the port |
-| `no_lldp_transmit` | bool | LLDP transmit is disabled on the port |
-| `no_lldp_receive` | bool | LLDP receive is disabled on the port |
+| `cdp_enable` | bool | leaf `cdp/enable` is `true` (false if `false` or missing) |
+| `lldp_transmit` | bool | leaf `lldp/transmit` is `true` (false if `false` or missing) |
+| `lldp_receive` | bool | leaf `lldp/receive` is `true` (false if `false` or missing) |
+| `switchport_nonegotiate` | bool | `switchport nonegotiate` is set, else false |
+| `ip_dhcp_snooping_trust` | bool | `ip dhcp snooping trust` is set, else false |
 | `channel_group` | int or null | channel-group number |
 | `channel_group_mode` | str or null | `active`, `passive`, `on`, `auto`, `desirable` as configured |
 
-Types matter: VLAN IDs and `channel_group` are **integers**, the three `no_*`
-flags and `vlan_has_range` are **real booleans**, absent values are `null`
+Types matter: VLAN IDs and `channel_group` are **integers**, the five
+bool flags and `vlan_has_range` are **real booleans**, absent values are `null`
 (never `""`, `0` or `false` for a missing number/string).
 
 Example (this is the target format):
@@ -50,9 +53,9 @@ Example (this is the target format):
   "interface": "Port-channel30",
   "kind": "channel",
   "mode": "access",
-  "no_cdp_enable": false,
-  "no_lldp_receive": false,
-  "no_lldp_transmit": false,
+  "cdp_enable": false,
+  "lldp_receive": false,
+  "lldp_transmit": false,
   "tagged_vlan_ranges": null,
   "tagged_vlans": null,
   "untagged_vlan": 123,
@@ -83,24 +86,28 @@ get. "Not configured" means the line is absent on the device.
 | `untagged_vlan` | access: `switchport access vlan N`. trunk: `switchport trunk native vlan N` |
 | `voice_vlan` | `switchport voice vlan N` (read it regardless of mode; null if absent) |
 | tagged VLANs (internal) | all `switchport trunk allowed vlan ...` lines (rule 4.4) |
-| `no_cdp_enable` | `no cdp enable` is present |
-| `no_lldp_transmit` | `no lldp transmit` is present |
-| `no_lldp_receive` | `no lldp receive` is present |
+| `cdp_enable` | leaf `cdp/enable` is `true` -> true; `false` or missing -> false |
+| `lldp_transmit` | leaf `lldp/transmit` is `true` -> true; `false` or missing -> false |
+| `lldp_receive` | leaf `lldp/receive` is `true` -> true; `false` or missing -> false |
+| `switchport_nonegotiate` | `switchport nonegotiate` is present |
+| `ip_dhcp_snooping_trust` | `ip dhcp snooping trust` is present |
 | `channel_group` | N of `channel-group N mode <m>` |
 | `channel_group_mode` | `<m>` of that line |
 
 Everything else on the interface is ignored. A default value that the device
-does not print is `null`/`false`: do **not** invent defaults (e.g. native VLAN
-1, CDP on).
+does not print is `null`/`false`, with one exception: the access and native
+VLAN default to 1 in switchport_mode access and trunk. Do not invent other
+defaults (e.g. CDP on).
 
 ## 4. Rules
 
-### 4.1 Switchport mode (internal value `access` / `trunk` / none)
-1. `switchport mode trunk` -> `trunk`; `switchport mode access` -> `access`.
-2. Otherwise infer: any `switchport trunk ...` line -> `trunk`; else any
-   `switchport access vlan` line -> `access`.
-3. Otherwise none. This also covers `switchport mode dynamic ...`,
-   `dot1q-tunnel` and `private-vlan`, as long as no trunk/access line exists.
+### 4.1 Switchport mode (`switchport_mode`: `access` / `trunk` / `dynamic` / `none`)
+1. `switchport mode trunk` -> `trunk`; `switchport mode access` -> `access`;
+   `switchport mode dynamic auto|desirable` -> `dynamic`.
+2. Without an explicit mode, infer: any `switchport trunk ...` line -> `trunk`;
+   else any `switchport access vlan` line -> `access`.
+3. Otherwise `none` (nothing configured, device default applies). This also
+   covers `dot1q-tunnel` and `private-vlan`.
 
 ### 4.2 `kind` (first match wins)
 1. interface type is `Port-channel` -> `channel`
@@ -112,9 +119,9 @@ does not print is `null`/`false`: do **not** invent defaults (e.g. native VLAN
 ### 4.3 `mode`, `untagged_vlan`
 | switchport mode | `mode` | `untagged_vlan` |
 |---|---|---|
-| access | `access` | access VLAN or null |
-| trunk | `tagged` or `tagged-all` (rule 4.4) | native VLAN or null |
-| none | null | null |
+| access | `access` | access VLAN, default 1 |
+| trunk | `tagged` or `tagged-all` (rule 4.4) | native VLAN, default 1 |
+| dynamic, none | null | null |
 
 `mode` depends only on the switchport mode, not on `kind`. A `member` or
 `channel` with trunk lines therefore has `mode` `tagged`; a port-channel without
@@ -133,7 +140,8 @@ Evaluate the `switchport trunk allowed vlan` lines of the block:
 Then, for `tagged` only:
 1. Expand to a set of integers (`5,100-102` -> 5,100,101,102). IDs outside
    1-4094 are an error.
-2. **Remove the native VLAN** (`untagged_vlan`) from the set.
+2. Do **not** remove the native VLAN: the allowed list is an allow-list that
+   has to contain it.
 3. Sort ascending.
 4. Split into singles and ranges: a run of **at least 4 consecutive** VLANs
    becomes a range string `"low-high"`, a shorter run stays as single
@@ -142,25 +150,27 @@ Then, for `tagged` only:
    mode.
 5. `vlan_has_range = tagged_vlan_ranges is not empty`.
 
-Example: allowed `5,100-200,204,205`, native 101 -> set without 101 ->
-`tagged_vlans [5, 100, 204, 205]`, `tagged_vlan_ranges ["102-200"]`,
-`vlan_has_range true`. (100 is a run of length 1, 102-200 a run of 99.)
+Example: allowed `5,100-200,204,205`, native 101 ->
+`tagged_vlans [5, 204, 205]`, `tagged_vlan_ranges ["100-200"]`,
+`vlan_has_range true`. (100-200 is a run of 101 VLANs.)
 
 Optional switch `expand` (default false): when true, put **all** VLANs into
 `tagged_vlans`, `tagged_vlan_ranges = []`, `vlan_has_range = false` (still null
 for access and `tagged-all`).
 
 ### 4.5 Flags
-`no_*` are false unless the matching `no ...` line exists. They never become
-null.
+`cdp_enable`, `lldp_transmit` and `lldp_receive` are true only if the matching
+leaf is `true`; a missing leaf gives false. `switchport_nonegotiate` and `ip_dhcp_snooping_trust` are
+true if the line exists, otherwise false. None of the flags depends on `kind`
+or `switchport_mode`, and none becomes null.
 
 ### 4.6 Summary: how each `kind` fills the fields
 
 `kind` only classifies the port (rule 4.2). The VLAN fields always follow the
 switchport mode of the interface itself (rules 4.1 to 4.4), whatever the `kind`.
 Fields that apply to every kind: `interface`, `description` (null if no line),
-`no_cdp_enable`, `no_lldp_transmit`, `no_lldp_receive` (false unless the `no ...`
-line exists).
+`cdp_enable`, `lldp_transmit`, `lldp_receive`, `switchport_nonegotiate`,
+`ip_dhcp_snooping_trust` (rule 4.5).
 
 | field | `access` | `trunk` | `member` | `channel` | `unconfigured` |
 |---|---|---|---|---|---|
@@ -202,7 +212,7 @@ interface GigabitEthernet1/0/5
 {"interface": "GigabitEthernet1/0/5", "kind": "access", "mode": "access",
  "description": "Clients", "untagged_vlan": 123, "voice_vlan": 500,
  "tagged_vlans": null, "tagged_vlan_ranges": null, "vlan_has_range": false,
- "no_cdp_enable": true, "no_lldp_transmit": true, "no_lldp_receive": true,
+ "cdp_enable": false, "lldp_transmit": false, "lldp_receive": false,
  "channel_group": null, "channel_group_mode": null}
 ```
 
@@ -217,8 +227,8 @@ interface GigabitEthernet1/0/6
 ```json
 {"interface": "GigabitEthernet1/0/6", "kind": "trunk", "mode": "tagged",
  "description": "Uplink", "untagged_vlan": 100, "voice_vlan": null,
- "tagged_vlans": [200, 300], "tagged_vlan_ranges": [], "vlan_has_range": false,
- "no_cdp_enable": false, "no_lldp_transmit": false, "no_lldp_receive": false,
+ "tagged_vlans": [100, 200, 300], "tagged_vlan_ranges": [], "vlan_has_range": false,
+ "cdp_enable": false, "lldp_transmit": false, "lldp_receive": false,
  "channel_group": null, "channel_group_mode": null}
 ```
 
@@ -263,7 +273,7 @@ Empty physical port (`interface GigabitEthernet1/0/1` with no lines):
 - Use the same fact and variable names as `kiksen.netconf.port_facts`
   (`port_facts_all`, `port_facts_access`, `port_facts_trunk`,
   `port_facts_member`, `port_facts_channel`, `port_facts_unconfigured`,
-  `port_facts_expand_vlans`), so playbooks can swap the role.
+  `port_facts_channel_names`, `port_facts_expand_vlans`), so playbooks can swap the role.
 
 ## 7. Acceptance test
 
