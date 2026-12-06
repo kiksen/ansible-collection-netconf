@@ -11,9 +11,9 @@
 
   tasks:
 
-    - name: Run port facts
-      ansible.builtin.include_role:
-        name: kiksen.netconf.port_facts
+    # - name: Run port facts
+    #   ansible.builtin.include_role:
+    #     name: kiksen.netconf.port_facts
 
 # port_facts_all (list of dict): every interface; fields are listed below.
 # port_facts_access (list of dict): entries of kind access.

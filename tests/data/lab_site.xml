@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <data>
+    <site-cfg-data xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-wireless-site-cfg">
+      <ap-cfg-profiles>
+        <ap-cfg-profile>
+          <profile-name>ap-branch</profile-name>
+          <description>Branch office</description>
+          <led-state>
+            <led-state>false</led-state>
+          </led-state>
+          <user-mgmt>
+            <username>admin</username>
+            <password>REDACTED</password>
+            <secret>REDACTED</secret>
+          </user-mgmt>
+          <ap-country>
+            <country-code>cz</country-code>
+          </ap-country>
+        </ap-cfg-profile>
+        <ap-cfg-profile>
+          <profile-name>default-ap-profile</profile-name>
+          <description>default ap profile</description>
+          <user-mgmt>
+            <username>apmgm</username>
+            <password>REDACTED</password>
+            <secret>REDACTED</secret>
+          </user-mgmt>
+        </ap-cfg-profile>
+      </ap-cfg-profiles>
+      <site-tag-configs>
+        <site-tag-config>
+          <site-tag-name>ST-Mannheim</site-tag-name>
+          <description>test</description>
+          <flex-profile>flex-branch</flex-profile>
+          <ap-join-profile>ap-branch</ap-join-profile>
+          <is-local-site>false</is-local-site>
+          <fabric-control-plane-name/>
+          <image-download-profile-name/>
+        </site-tag-config>
+        <site-tag-config>
+          <site-tag-name>site-branch</site-tag-name>
+          <description>Branch office</description>
+          <ap-join-profile>ap-branch</ap-join-profile>
+          <is-local-site>false</is-local-site>
+        </site-tag-config>
+        <site-tag-config>
+          <site-tag-name>default-site-tag</site-tag-name>
+          <description>default site tag</description>
+          <is-local-site>false</is-local-site>
+        </site-tag-config>
+      </site-tag-configs>
+    </site-cfg-data>
+  </data>
+</rpc-reply>

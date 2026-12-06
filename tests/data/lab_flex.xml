@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <data>
+    <flex-cfg-data xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-wireless-flex-cfg">
+      <flex-policy-entries>
+        <flex-policy-entry>
+          <policy-name>flex-branch</policy-name>
+          <description>Branch offices</description>
+          <native-vlan-id>10</native-vlan-id>
+          <if-name-vlan-ids>
+            <if-name-vlan-id>
+              <interface-name>corp</interface-name>
+              <vlan-id>20</vlan-id>
+            </if-name-vlan-id>
+            <if-name-vlan-id>
+              <interface-name>guest</interface-name>
+              <vlan-id>30</vlan-id>
+            </if-name-vlan-id>
+          </if-name-vlan-ids>
+        </flex-policy-entry>
+        <flex-policy-entry>
+          <policy-name>default-flex-profile</policy-name>
+          <description>default flex profile</description>
+        </flex-policy-entry>
+      </flex-policy-entries>
+    </flex-cfg-data>
+  </data>
+</rpc-reply>
