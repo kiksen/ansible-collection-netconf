@@ -55,6 +55,12 @@ argument_specs:
       - "ip_dhcp_snooping_trust (bool): true if ip dhcp snooping trust is set, otherwise false."
       - "channel_group (int or null): number of the channel-group of a member, null for every other port."
       - "channel_group_mode (str or null): channel-group mode of a member, e.g. active, passive, on."
+      - "rep_segment (int or null): REP segment ID of the port, null without REP."
+      - "rep_edge (bool): true if the port is a REP edge port."
+      - "rep_no_neighbor (bool): true if the REP edge port has no neighbor (edge no-neighbor); together with rep_edge this is Flexlink+."
+      - >-
+        rep_role (str or null): primary or preferred, null without REP or without a role. Preferred is the standby
+        port and primary the active port of a Flexlink+ pair.
     options:
       port_facts_expand_vlans:
         type: bool

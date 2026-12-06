@@ -399,3 +399,33 @@ def test_vtp_from_lab_and_inline(ports: dict[str, dict[str, object]]) -> None:
     assert ports["GigabitEthernet1/0/2"]["vtp"] is False  # leaf missing
     vtp = '<vtp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">true</vtp>'
     assert _single("trunk", vtp)["vtp"] is True
+
+
+_DATA = Path(__file__).parent / "data"
+
+
+@pytest.mark.parametrize(
+    ("name", "edge", "no_neighbor", "role"),
+    [
+        ("rep_no_neighbor_primary", True, True, "primary"),
+        ("rep_no_neighbor_preferred", True, True, "preferred"),
+        ("rep_primary", True, False, "primary"),
+        ("rep_preferred", False, False, "preferred"),
+    ],
+)
+def test_rep_facts(name: str, edge: bool, no_neighbor: bool, role: str) -> None:
+    """REP segment, edge, no-neighbor and role are read from the rep container."""
+    port = port_facts((_DATA / f"{name}.xml").read_text())[0]
+    assert port["rep_segment"] == 5
+    assert port["rep_edge"] is edge
+    assert port["rep_no_neighbor"] is no_neighbor
+    assert port["rep_role"] == role
+
+
+def test_rep_absent(ports: dict[str, dict[str, object]]) -> None:
+    """A port without a rep container has no REP facts."""
+    port = ports["GigabitEthernet1/0/2"]
+    assert port["rep_segment"] is None
+    assert port["rep_edge"] is False
+    assert port["rep_no_neighbor"] is False
+    assert port["rep_role"] is None

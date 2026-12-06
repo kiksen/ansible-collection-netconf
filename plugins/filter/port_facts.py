@@ -41,6 +41,13 @@ class SwitchportMode(StrEnum):
     NONE = "none"
 
 
+class RepRole(StrEnum):
+    """Role of a REP port in its segment."""
+
+    PRIMARY = "primary"
+    PREFERRED = "preferred"
+
+
 class Mode(StrEnum):
     """VLAN mode using the NetBox names."""
 
@@ -89,6 +96,17 @@ class PortFacts:
     vtp: bool
     channel_group: int | None
     channel_group_mode: str | None
+    # REP (Cisco-IOS-XE-rep, rep/segment/id). Flexlink+ is rep_edge and
+    # rep_no_neighbor together.
+    # rep_segment: segment ID, null without REP.
+    rep_segment: int | None
+    # rep_edge: true if the leaf edge is present.
+    rep_edge: bool
+    # rep_no_neighbor: true if the leaf no-neighbor is present.
+    rep_no_neighbor: bool
+    # rep_role: "preferred" or "primary" or null. The device reports a preferred
+    #   no-neighbor port with both leaves, so preferred wins over primary.
+    rep_role: RepRole | None
 
 
 def _local(element: Element) -> str:
@@ -200,6 +218,17 @@ def _switchport_mode(switchport: Element | None) -> SwitchportMode:
     return SwitchportMode.NONE
 
 
+def _rep_role(segment: Element | None) -> RepRole | None:
+    """Return the REP role of a segment element; preferred wins over primary."""
+    if segment is None:
+        return None
+    if segment.find(".//{*}preferred") is not None:
+        return RepRole.PREFERRED
+    if segment.find(".//{*}primary") is not None:
+        return RepRole.PRIMARY
+    return None
+
+
 def _parse_interface(entry: Element, expand: bool) -> PortFacts:
     """Build the facts of one interface entry below native/interface.
 
@@ -254,6 +283,7 @@ def _parse_interface(entry: Element, expand: bool) -> PortFacts:
         or portfast_v2.find("{*}trunk") is not None
     )
     trust = entry.find("{*}ip/{*}dhcp/{*}snooping/{*}trust") is not None
+    rep = entry.find("{*}rep/{*}segment/{*}id")
 
     return PortFacts(
         interface=name,
@@ -278,6 +308,10 @@ def _parse_interface(entry: Element, expand: bool) -> PortFacts:
         is not None,
         channel_group=group_number,
         channel_group_mode=_text(group, "{*}mode"),
+        rep_segment=_int(rep, "{*}id"),
+        rep_edge=rep is not None and rep.find("{*}edge") is not None,
+        rep_no_neighbor=rep is not None and rep.find(".//{*}no-neighbor") is not None,
+        rep_role=_rep_role(rep),
     )
 
 

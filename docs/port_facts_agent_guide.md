@@ -41,6 +41,10 @@ One list. Each entry is one interface, a dict with **exactly these 14 keys**
 | `bpduguard_enable` | bool | `spanning-tree bpduguard enable` is set; false for `bpduguard disable` or nothing |
 | `channel_group` | int or null | channel-group number |
 | `channel_group_mode` | str or null | `active`, `passive`, `on`, `auto`, `desirable` as configured |
+| `rep_segment` | int or null | REP segment ID (`rep segment N`), null without REP |
+| `rep_edge` | bool | leaf `edge` is present in `rep/segment/id`, else false |
+| `rep_no_neighbor` | bool | leaf `no-neighbor` is present (Flexlink+ together with `rep_edge`), else false |
+| `rep_role` | str or null | `preferred` if the leaf `preferred` is present (also when `primary` is reported with it), else `primary` if the leaf `primary` is present, else null |
 
 Types matter: VLAN IDs and `channel_group` are **integers**, the five
 bool flags and `vlan_has_range` are **real booleans**, absent values are `null`
@@ -59,6 +63,10 @@ Example (this is the target format):
   "cdp_enable": false,
   "lldp_receive": false,
   "lldp_transmit": false,
+  "rep_edge": false,
+  "rep_no_neighbor": false,
+  "rep_role": null,
+  "rep_segment": null,
   "tagged_vlan_ranges": null,
   "tagged_vlans": null,
   "untagged_vlan": 123,

@@ -63,10 +63,14 @@ All fields are always present. A field that does not apply is `null` (or `false`
 | `ip_dhcp_snooping_trust` | bool | `true` if `ip dhcp snooping trust` is set, otherwise `false`. |
 | `channel_group` | int or null | Channel-group number of a member, `null` for every other port. |
 | `channel_group_mode` | str or null | Channel-group mode of a member, e.g. `active`, `passive`, `on`. |
+| `rep_segment` | int or null | REP segment ID of the port, `null` without REP. |
+| `rep_edge` | bool | `true` if the port is a REP edge port. |
+| `rep_no_neighbor` | bool | `true` if the REP edge port has no neighbor (`edge no-neighbor`). With `rep_edge` this is Flexlink+. |
+| `rep_role` | str or null | `primary` or `preferred`, `null` without REP or role. On Flexlink+ `primary` is the active port and `preferred` the standby port. |
 
 ## Example entries
 
-One entry per kind (from `xml_example/all_interfaces.xml`). Every real entry has all 21 fields. These examples leave out
+One entry per kind (from `xml_example/all_interfaces.xml`). Every real entry has all 25 fields. These examples leave out
 fields that are `null` or `false` and not the point of the example, e.g. `cdp_enable`, `lldp_transmit`, `lldp_receive`, `switchport_nonegotiate`, `ip_dhcp_snooping_trust` and `bpduguard_enable`
 (see the printer port below, where they are set):
 

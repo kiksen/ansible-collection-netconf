@@ -190,6 +190,9 @@ For every release:
 
 6. Watch the run under *Actions -> Release*. On success the collection is on Galaxy and a GitHub release with the tarball exists.
 
+Shortcut for steps 5 and the version bump: `scripts/release.sh [patch|minor|major]` (default `patch`; `--dry-run` only prints the plan).
+It raises `version` in `galaxy.yml`, commits, tags `vX.Y.Z` and pushes `main` and the tag. Do steps 2 and 4 first and update `CHANGELOG.md` before running it.
+
 Notes:
 
 - A published version cannot be overwritten. Fix an error with the next patch version.
