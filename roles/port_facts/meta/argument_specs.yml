@@ -61,6 +61,7 @@ argument_specs:
       - >-
         rep_role (str or null): primary or preferred, null without REP or without a role. Preferred is the standby
         port and primary the active port of a Flexlink+ pair.
+      - "source_template (str or null): name of the source template (source template NAME) of the interface, null without one."
     options:
       port_facts_expand_vlans:
         type: bool

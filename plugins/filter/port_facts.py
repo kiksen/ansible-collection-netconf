@@ -107,6 +107,9 @@ class PortFacts:
     # rep_role: "preferred" or "primary" or null. The device reports a preferred
     #   no-neighbor port with both leaves, so preferred wins over primary.
     rep_role: RepRole | None
+    # source_template: name from source/template/template-name/template-name
+    #   ("source template NAME"), null if the interface has none.
+    source_template: str | None
 
 
 def _local(element: Element) -> str:
@@ -312,6 +315,9 @@ def _parse_interface(entry: Element, expand: bool) -> PortFacts:
         rep_edge=rep is not None and rep.find("{*}edge") is not None,
         rep_no_neighbor=rep is not None and rep.find(".//{*}no-neighbor") is not None,
         rep_role=_rep_role(rep),
+        source_template=_text(
+            entry, "{*}source/{*}template/{*}template-name/{*}template-name"
+        ),
     )
 
 

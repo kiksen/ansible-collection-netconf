@@ -18,6 +18,8 @@ port_trunk_portfast: false
 port_trunk_vtp: false
 port_trunk_service_policy_out: QUEUE-OUT
 port_trunk_enabled: true
+# Name of the source template (source template NAME); null writes none.
+port_trunk_source_template:
 # Storm-control thresholds (percent), applied to both broadcast and multicast.
 port_trunk_storm_rising: 10.0
 port_trunk_storm_falling: 0.0

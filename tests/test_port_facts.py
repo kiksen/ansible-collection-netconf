@@ -429,3 +429,14 @@ def test_rep_absent(ports: dict[str, dict[str, object]]) -> None:
     assert port["rep_edge"] is False
     assert port["rep_no_neighbor"] is False
     assert port["rep_role"] is None
+
+
+def test_source_template() -> None:
+    """source_template is the name below source/template/template-name."""
+    port = port_facts((_DATA / "source_template.xml").read_text())[0]
+    assert port["source_template"] == "SERVER"
+
+
+def test_source_template_absent(ports: dict[str, dict[str, object]]) -> None:
+    """A port without a source element has no source template."""
+    assert ports["GigabitEthernet1/0/2"]["source_template"] is None

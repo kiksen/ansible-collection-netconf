@@ -81,6 +81,11 @@ argument_specs:
         required: false
         default: true
         description: Administrative state of the interface; false writes shutdown, true removes it.
+      port_access_source_template:
+        type: str
+        required: false
+        default:
+        description: Name of the source template (source template NAME), e.g. SERVER. Without a value (null, the default) none is written.
       port_access_storm_rising:
         type: float
         required: false

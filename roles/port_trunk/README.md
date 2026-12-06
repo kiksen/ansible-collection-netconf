@@ -21,6 +21,7 @@ Write a physical port as trunk per NETCONF
 | `port_trunk_vtp` | bool | no | `False` | Value of the vtp element on the interface: true is the interface default (`vtp`, not shown in the CLI), false is the visible `no vtp`. The default false writes `no vtp`. |
 | `port_trunk_service_policy_out` | str | no | `QUEUE-OUT` | Name of the policy-map applied as output service-policy. |
 | `port_trunk_enabled` | bool | no | `True` | Administrative state of the interface; false writes shutdown, true removes it. |
+| `port_trunk_source_template` | str | no | `None` | Name of the source template (source template NAME), e.g. SERVER. Without a value (null, the default) none is written. |
 | `port_trunk_storm_rising` | float | no | `10.0` | Storm-control rising threshold in percent, used for broadcast and multicast. |
 | `port_trunk_storm_falling` | float | no | `0.0` | Storm-control falling threshold in percent, used for broadcast and multicast. |
 | `port_trunk_capabilities` | list | no | modules of the role | NETCONF modules checked against `capability_facts_modules` if the `capability_facts` role ran before. `[]` skips the check. |

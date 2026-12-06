@@ -59,6 +59,15 @@
           </segment>
         </rep>
 {% endif %}
+{% if port_trunk_source_template %}
+        <source>
+          <template>
+            <template-name>
+              <template-name>{{ port_trunk_source_template }}</template-name>
+            </template-name>
+          </template>
+        </source>
+{% endif %}
         <storm-control>
           <action>
             <trap/>

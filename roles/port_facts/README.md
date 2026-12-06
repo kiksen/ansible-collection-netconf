@@ -67,6 +67,7 @@ All fields are always present. A field that does not apply is `null` (or `false`
 | `rep_edge` | bool | `true` if the port is a REP edge port. |
 | `rep_no_neighbor` | bool | `true` if the REP edge port has no neighbor (`edge no-neighbor`). With `rep_edge` this is Flexlink+. |
 | `rep_role` | str or null | `primary` or `preferred`, `null` without REP or role. On Flexlink+ `primary` is the active port and `preferred` the standby port. |
+| `source_template` | str or null | Name of the source template (`source template NAME`), `null` without one. |
 
 ## Example entries
 

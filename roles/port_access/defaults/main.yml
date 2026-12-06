@@ -16,6 +16,8 @@ port_access_portfast: true
 # VTP on the interface (vtp element true or false) is false by default.
 port_access_vtp: false
 port_access_enabled: true
+# Name of the source template (source template NAME); null writes none.
+port_access_source_template:
 # Storm-control thresholds (percent), applied to both broadcast and multicast.
 port_access_storm_rising: 10.0
 port_access_storm_falling: 0.0
