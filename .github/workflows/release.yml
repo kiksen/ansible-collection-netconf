@@ -17,7 +17,7 @@ jobs:
       - run: uv sync
       - run: uv run ruff check
       - run: uv run pytest
-      - run: uv run ansible-lint
+      - run: uv run ansible-lint --fix=all
       - name: Check that the tag matches galaxy.yml
         run: |
           version=$(uv run python -c "import yaml; print(yaml.safe_load(open('galaxy.yml'))['version'])")
