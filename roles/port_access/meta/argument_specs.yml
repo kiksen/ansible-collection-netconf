@@ -35,11 +35,47 @@ argument_specs:
         required: false
         default:
         description: Disable LLDP receive (no lldp receive). With false or without a value the setting is removed.
+      port_access_nonegotiate:
+        type: bool
+        required: false
+        default: true
+        description: >-
+          Configure 'switchport nonegotiate' on the port (the default for access ports). With false it is not written,
+          i.e. 'no switchport nonegotiate'.
+      port_access_dhcp_snooping_trust:
+        type: bool
+        required: false
+        default: false
+        description: >-
+          Configure 'ip dhcp snooping trust' on the port. The default false (untrusted) does not write it.
       port_access_service_policy_out:
         type: str
         required: false
-        default: QUEUE-OUT
-        description: Name of the policy-map applied as output service-policy.
+        default:
+        description: >-
+          Name of the policy-map applied as output service-policy, e.g. QUEUE-OUT. Without a value (null, the default)
+          no service-policy is written.
+      port_access_bpduguard_enable:
+        type: bool
+        required: false
+        default: true
+        description: >-
+          Configure 'spanning-tree bpduguard enable' on the port (the default for access ports). With false it is
+          not written.
+      port_access_portfast:
+        type: bool
+        required: false
+        default: true
+        description: >-
+          Configure spanning-tree portfast on the port (the default for access ports). It is written as portfast-v2
+          access. With false it is not written.
+      port_access_vtp:
+        type: bool
+        required: false
+        default: false
+        description: >-
+          Value of the vtp element on the interface: true is the interface default (vtp, not shown in the CLI),
+          false is the visible no vtp. The default false writes no vtp.
       port_access_enabled:
         type: bool
         required: false

@@ -18,7 +18,8 @@
           policy_tags: "{{ wireless_facts_policy_tags }}"
           policy_profiles: "{{ wireless_facts_policy_profiles }}"
 
-    - ansible.builtin.set_fact:
+    - name: Set data
+      ansible.builtin.set_fact:
         data: "{{ (wireless_facts_wlan_result.output | ansible.utils.from_xml).data }}"
 
     - name: Out1

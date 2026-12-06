@@ -36,6 +36,9 @@ One list. Each entry is one interface, a dict with **exactly these 14 keys**
 | `lldp_receive` | bool | leaf `lldp/receive` is `true` (false if `false` or missing) |
 | `switchport_nonegotiate` | bool | `switchport nonegotiate` is set, else false |
 | `ip_dhcp_snooping_trust` | bool | `ip dhcp snooping trust` is set, else false |
+| `vtp` | bool | the `vtp` leaf of the interface is `true`; false if `false` or missing |
+| `portfast` | bool | the portfast-v2 container has the leaf `access` or `trunk`, else false |
+| `bpduguard_enable` | bool | `spanning-tree bpduguard enable` is set; false for `bpduguard disable` or nothing |
 | `channel_group` | int or null | channel-group number |
 | `channel_group_mode` | str or null | `active`, `passive`, `on`, `auto`, `desirable` as configured |
 
@@ -91,6 +94,9 @@ get. "Not configured" means the line is absent on the device.
 | `lldp_receive` | leaf `lldp/receive` is `true` -> true; `false` or missing -> false |
 | `switchport_nonegotiate` | `switchport nonegotiate` is present |
 | `ip_dhcp_snooping_trust` | `ip dhcp snooping trust` is present |
+| `vtp` | leaf `vtp` is `true` -> true; `false` or missing -> false |
+| `portfast` | `spanning-tree portfast-v2` leaf `access` or `trunk` is present (the deprecated `portfast` container is ignored), else false |
+| `bpduguard_enable` | `spanning-tree bpduguard enable` is present (`disable` or absent -> false) |
 | `channel_group` | N of `channel-group N mode <m>` |
 | `channel_group_mode` | `<m>` of that line |
 
@@ -170,7 +176,7 @@ or `switchport_mode`, and none becomes null.
 switchport mode of the interface itself (rules 4.1 to 4.4), whatever the `kind`.
 Fields that apply to every kind: `interface`, `description` (null if no line),
 `cdp_enable`, `lldp_transmit`, `lldp_receive`, `switchport_nonegotiate`,
-`ip_dhcp_snooping_trust` (rule 4.5).
+`ip_dhcp_snooping_trust`, `bpduguard_enable` (rule 4.5).
 
 | field | `access` | `trunk` | `member` | `channel` | `unconfigured` |
 |---|---|---|---|---|---|

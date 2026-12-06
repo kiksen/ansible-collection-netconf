@@ -1,0 +1,102 @@
+---
+# Read the full wireless config (policy tags, policy profiles, site tags, AP join profiles, RF tags,
+# flex profiles) as XML. Use it as a reference when a new field or tag is added to a wireless role:
+# set the field once by hand on the controller, read it back here and build the template from the XML.
+#
+#   uv run ansible-playbook -i examples/inventory.yaml examples/read_wireless.yaml
+#   ... -e dump=wireless                    writes xml_example/wireless_<module>.xml
+#   ... -e entry_name=PP-OFFICE -e dump=office    only the entries called PP-OFFICE (tag or profile name)
+#
+# The wireless config lives in its own YANG modules, not in Cisco-IOS-XE-native, so read_fullconfig.yaml
+# does not contain it. There is one read per module because a subtree filter needs a single root element.
+# Without entry_name the filter holds only the root element and returns the whole module. With entry_name every list
+# is filtered by its key leaf; a module without a matching entry returns an empty reply.
+- name: Read the wireless config per NETCONF
+  hosts: all
+  gather_facts: false
+
+  vars:
+    dump: "" # -e dump=<name> writes the XML to xml_example/<name>_<module>.xml
+    entry_name: "" # -e entry_name=<entry name> limits the output to the entries with this name
+    wireless_modules:
+      - key: flex
+        root: flex-cfg-data
+        model: Cisco-IOS-XE-wireless-flex-cfg
+        entries:
+          - { container: flex-policy-entries, list: flex-policy-entry, key: policy-name }
+      - key: site
+        root: site-cfg-data
+        model: Cisco-IOS-XE-wireless-site-cfg
+        entries:
+          - { container: site-tag-configs, list: site-tag-config, key: site-tag-name }
+          - { container: ap-cfg-profiles, list: ap-cfg-profile, key: profile-name }
+      - key: rf
+        root: rf-cfg-data
+        model: Cisco-IOS-XE-wireless-rf-cfg
+        entries:
+          - { container: rf-tags, list: rf-tag, key: tag-name }
+      - key: wlan
+        root: wlan-cfg-data
+        model: Cisco-IOS-XE-wireless-wlan-cfg
+        entries:
+          - { container: policy-list-entries, list: policy-list-entry, key: tag-name }
+          - { container: wlan-policies, list: wlan-policy, key: policy-profile-name }
+
+  tasks:
+    - name: Read the wireless modules
+      ansible.netcommon.netconf_get:
+        source: running
+        display: xml
+        filter: |
+          <{{ item.root }} xmlns="http://cisco.com/ns/yang/{{ item.model }}">
+          {% if entry_name | length > 0 %}
+          {% for entry in item.entries %}
+            <{{ entry.container }}>
+              <{{ entry.list }}>
+                <{{ entry.key }}>{{ entry_name | e }}</{{ entry.key }}>
+              </{{ entry.list }}>
+            </{{ entry.container }}>
+          {% endfor %}
+          {% endif %}
+          </{{ item.root }}>
+      loop: "{{ wireless_modules }}"
+      loop_control:
+        label: "{{ item.key }}"
+      register: wireless_read_result
+
+    - name: Format the XML of every module
+      ansible.builtin.command:
+        cmd: xmllint --format -
+        stdin: "{{ item.stdout }}"
+      loop: "{{ wireless_read_result.results }}"
+      loop_control:
+        label: "{{ item.item.key }}"
+      register: wireless_pretty_result
+      changed_when: false
+      delegate_to: localhost
+
+    - name: Show the XML of every module
+      ansible.builtin.debug:
+        msg: "{{ item.stdout_lines }}"
+      loop: "{{ wireless_pretty_result.results }}"
+      loop_control:
+        label: "{{ item.item.item.key }}"
+
+    - name: Create the directory xml_example
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../xml_example"
+        state: directory
+        mode: "0755"
+      when: dump | length > 0
+      delegate_to: localhost
+
+    - name: Write the XML of every module to the xml_example directory
+      ansible.builtin.copy:
+        content: "{{ item.stdout }}"
+        dest: "{{ playbook_dir }}/../xml_example/{{ dump | basename }}_{{ item.item.item.key }}.xml"
+        mode: "0644"
+      loop: "{{ wireless_pretty_result.results }}"
+      loop_control:
+        label: "{{ item.item.item.key }}"
+      when: dump | length > 0
+      delegate_to: localhost

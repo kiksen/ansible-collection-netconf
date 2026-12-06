@@ -3,6 +3,7 @@
   hosts: all
   gather_facts: false
 
+  # Real site tags of a lab controller, which the template is tested against, are in tests/data/lab_site.xml.
   tasks:
     - name: Site tag branch
       ansible.builtin.import_role:

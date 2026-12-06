@@ -3,6 +3,7 @@
   hosts: all
   gather_facts: false
 
+  # The XML this example produces is the entry flex-branch in tests/data/lab_flex.xml.
   tasks:
     - name: Flex profile branch
       ansible.builtin.import_role:

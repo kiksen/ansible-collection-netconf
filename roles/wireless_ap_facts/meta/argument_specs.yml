@@ -24,8 +24,9 @@ argument_specs:
       - "wireless_ap_facts_ap_profile (str): AP join profile of the site tag of the AP, none if not joined."
       - "wireless_ap_facts_flex_profile (str): flex profile of the site tag of the AP, none if not joined."
       - "wireless_ap_facts_static_tags (dict): the configured tag assignment (policy_tag, site_tag, rf_tag, name), empty if none."
-      - "Internal helper values, do not rely on them: wireless_ap_facts_wtp_mac (str), wireless_ap_facts_mac_normalized (str), wireless_ap_facts_ethernet_mac_normalized
-        (str)."
+      - >-
+        Internal helper values, do not rely on them: wireless_ap_facts_wtp_mac (str), wireless_ap_facts_mac_normalized (str),
+        wireless_ap_facts_ethernet_mac_normalized (str).
     options:
       wireless_ap_facts_find_mac:
         type: str

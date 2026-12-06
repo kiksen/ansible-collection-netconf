@@ -21,8 +21,10 @@ argument_specs:
       port_trunk_native_vlan:
         type: int
         required: false
-        default:
-        description: Native VLAN (NetBox untagged). Without a value an existing native VLAN is removed.
+        default: 1
+        description: >-
+          Native VLAN (NetBox untagged), 1 or another VLAN ID. There is no trunk without a native VLAN;
+          VLAN 1 is the default and is not written to the device.
       port_trunk_no_cdp_enable:
         type: bool
         required: false
@@ -38,7 +40,7 @@ argument_specs:
         required: false
         default:
         description: Disable LLDP receive (no lldp receive). With false or without a value the setting is removed.
-      port_trunk_rep:
+      port_trunk_flexlink_plus:
         type: bool
         required: false
         default:
@@ -50,9 +52,36 @@ argument_specs:
       port_trunk_nonegotiate:
         type: bool
         required: false
-        default:
+        default: false
         description: >-
-          Configure 'switchport nonegotiate' on the port. With false or without a value the setting is removed.
+          Configure 'switchport nonegotiate' on the port. The default false does not write it
+          (not configured).
+      port_trunk_dhcp_snooping_trust:
+        type: bool
+        required: false
+        default: true
+        description: >-
+          Configure 'ip dhcp snooping trust' on the port (the default for trunks). With false it is not written.
+      port_trunk_bpduguard_enable:
+        type: bool
+        required: false
+        default: false
+        description: >-
+          Configure 'spanning-tree bpduguard enable' on the port. The default false does not write it.
+      port_trunk_portfast:
+        type: bool
+        required: false
+        default: false
+        description: >-
+          Configure spanning-tree portfast on the port. It is written as portfast-v2 trunk. The default false does
+          not write it.
+      port_trunk_vtp:
+        type: bool
+        required: false
+        default: false
+        description: >-
+          Value of the vtp element on the interface: true is the interface default (vtp, not shown in the CLI),
+          false is the visible no vtp. The default false writes no vtp.
       port_trunk_service_policy_out:
         type: str
         required: false

@@ -19,6 +19,33 @@ Replace or remove one wireless site tag per NETCONF
 
 ## Example
 
-See `examples/wireless_site_tag.yaml`.
+Write a flex site tag:
+
+```yaml
+- name: Site tag branch
+  ansible.builtin.include_role:
+    name: kiksen.netconf.wireless_site_tag
+  vars:
+    wireless_site_tag_name: site-branch
+    wireless_site_tag_description: Branch office
+    wireless_site_tag_is_local_site: false
+    wireless_site_tag_flex_profile: flex-branch
+    wireless_site_tag_ap_join_profile: ap-branch # optional, default: default-ap-profile
+```
+
+Remove only one site tag, all others stay:
+
+```yaml
+- name: Remove site tag old
+  ansible.builtin.include_role:
+    name: kiksen.netconf.wireless_site_tag
+  vars:
+    wireless_site_tag_name: site-old
+    wireless_site_tag_state: absent
+```
+
+`wireless_site_tag_flex_profile` is only written when `wireless_site_tag_is_local_site` is `false`.
+The same example as a playbook is `examples/wireless_site_tag.yaml`. The template is checked against real site tags of a lab controller
+(`tests/data/lab_site.xml`, see `tests/test_site_tag.py`).
 
 The full specification is in `meta/argument_specs.yml` (`ansible-doc -t role kiksen.netconf.wireless_site_tag`).

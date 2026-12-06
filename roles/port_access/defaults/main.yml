@@ -4,7 +4,17 @@ port_access_voice_vlan:
 port_access_no_cdp_enable:
 port_access_no_lldp_transmit:
 port_access_no_lldp_receive:
-port_access_service_policy_out: QUEUE-OUT
+# switchport nonegotiate is on by default for access ports.
+port_access_nonegotiate: true
+# ip dhcp snooping trust is off by default for access ports.
+port_access_dhcp_snooping_trust: false
+port_access_service_policy_out:
+# spanning-tree bpduguard enable is on by default for access ports.
+port_access_bpduguard_enable: true
+# spanning-tree portfast (written as portfast-v2 access) is on by default for access ports.
+port_access_portfast: true
+# VTP on the interface (vtp element true or false) is false by default.
+port_access_vtp: false
 port_access_enabled: true
 # Storm-control thresholds (percent), applied to both broadcast and multicast.
 port_access_storm_rising: 10.0
@@ -14,8 +24,10 @@ port_access_storm_falling: 0.0
 # Set to [] to skip the check for this role.
 port_access_capabilities:
   - Cisco-IOS-XE-cdp
+  - Cisco-IOS-XE-dhcp
   - Cisco-IOS-XE-lldp
   - Cisco-IOS-XE-native
   - Cisco-IOS-XE-policy
   - Cisco-IOS-XE-spanning-tree
   - Cisco-IOS-XE-switch
+  - Cisco-IOS-XE-vtp

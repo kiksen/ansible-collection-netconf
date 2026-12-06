@@ -1,6 +1,6 @@
 ---
 - name: Example - all port roles, some called several times
-  hosts: switch
+  hosts: all
   gather_facts: false
 
   vars:
@@ -9,25 +9,37 @@
         vlan: 123
         voice_vlan: 500
         description: Arbeitsplatz
-      - interface: GigabitEthernet1/0/3
-        vlan: 123
-        description: Drucker # without voice VLAN
-      - interface: GigabitEthernet1/0/4
-        vlan: 123
-        description: Drucker # without voice VLAN
-      - interface: GigabitEthernet1/0/5
-        vlan: 123
-        description: Drucker # without voice VLAN
 
   tasks:
-    - name: Write the access ports
+
+    - name: Site tag branch
       ansible.builtin.include_role:
-        name: kiksen.netconf.port_access
+        name: kiksen.netconf.wireless_site_tag
       vars:
-        port_access_interface: GigabitEthernet1/0/5
-        port_access_vlan: 100
-        port_access_voice_vlan: 200
-        port_access_description: Client and phone!
+        wireless_site_tag_name: site-branch
+        # wireless_site_tag_state: absent
+        wireless_site_tag_description: Branch office
+        wireless_site_tag_is_local_site: false
+        wireless_site_tag_flex_profile: default-flex-profile
+        wireless_site_tag_ap_join_profile: ap-branch # optional, default: default-ap-profile
+
+    # - name: write qos
+    #   ansible.builtin.include_role:
+    #     name: kiksen.netconf.qos_policy_map
+
+    # - name: Write the access ports
+    #   ansible.builtin.include_role:
+    #     name: kiksen.netconf.port_access
+    #   vars:
+    #     port_access_description: Arbeit
+    #     port_access_interface: GigabitEthernet1/0/5
+    #     port_access_vlan: 100
+    #     port_access_voice_vlan: 200
+    #     port_access_service_policy_out: QUEUE-OUT
+    #     #port_access_nonegotiate: true
+    #     #port_access_dhcp_snooping_trust: true
+    #     #port_access_bpduguard_enable: true
+    #     port_access_portfast: true
 
     # - name: Trunk
     #   ansible.builtin.include_role:
@@ -37,7 +49,10 @@
     #     port_trunk_native_vlan: 920
     #     port_trunk_description: AccessPoint
     #     port_trunk_interface: GigabitEthernet1/0/5
-    # #     port_trunk_rep: true
+    #     port_trunk_flexlink_plus: true
+    #     port_trunk_portfast: false
+    #     port_trunk_dhcp_snooping_trust: false
+    # #     port_trunk_flexlink_plus: true
 
     # - name: Channel-Member
     #   ansible.builtin.include_role:

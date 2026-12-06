@@ -19,6 +19,10 @@ Replace or remove one wireless flex profile per NETCONF
 
 ## Example
 
-See `examples/wireless_flex_profile.yaml`.
+See `examples/wireless_flex_profile.yaml`. It writes the profile `flex-branch` (native VLAN 10, VLANs corp=20 and guest=30). The XML
+the role produces for it matches the entry in `tests/data/lab_flex.xml` (checked by `tests/test_flex_profile.py`).
+
+- `wireless_flex_profile_native_vlan_id` becomes `<native-vlan-id>`.
+- `wireless_flex_profile_vlan_names` becomes `<if-name-vlan-ids>`: every item is one VLAN name mapped to a VLAN ID, optionally with ingress and egress ACL.
 
 The full specification is in `meta/argument_specs.yml` (`ansible-doc -t role kiksen.netconf.wireless_flex_profile`).

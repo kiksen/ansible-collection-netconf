@@ -75,6 +75,18 @@ class PortFacts:
     # ip_dhcp_snooping_trust: true if the empty leaf ip/dhcp/snooping/trust is
     #   present ("ip dhcp snooping trust"), otherwise false.
     ip_dhcp_snooping_trust: bool
+    # bpduguard_enable: true if spanning-tree/bpduguard/enable is present
+    #   ("spanning-tree bpduguard enable"). An explicit bpduguard/disable or no
+    #   bpduguard element at all gives false.
+    bpduguard_enable: bool
+    # portfast: true if spanning-tree/portfast-v2 has the leaf access or trunk,
+    #   otherwise false (no portfast-v2, disable, edge, network). The deprecated
+    #   spanning-tree/portfast container is not read.
+    portfast: bool
+    # vtp: true if the leaf vtp directly below the interface is "true" (the
+    #   interface default "vtp", not shown in the CLI); false if it is "false"
+    #   ("no vtp") or missing.
+    vtp: bool
     channel_group: int | None
     channel_group_mode: str | None
 
@@ -236,6 +248,11 @@ def _parse_interface(entry: Element, expand: bool) -> PortFacts:
     nonegotiate = (
         switchport is not None and switchport.find("{*}nonegotiate") is not None
     )
+    portfast_v2 = entry.find("{*}spanning-tree/{*}portfast-v2")
+    portfast = portfast_v2 is not None and (
+        portfast_v2.find("{*}access") is not None
+        or portfast_v2.find("{*}trunk") is not None
+    )
     trust = entry.find("{*}ip/{*}dhcp/{*}snooping/{*}trust") is not None
 
     return PortFacts(
@@ -255,6 +272,10 @@ def _parse_interface(entry: Element, expand: bool) -> PortFacts:
         lldp_receive=_text(entry, "{*}lldp/{*}receive") == "true",
         switchport_nonegotiate=nonegotiate,
         ip_dhcp_snooping_trust=trust,
+        portfast=portfast,
+        vtp=_text(entry, "{*}vtp") == "true",
+        bpduguard_enable=entry.find("{*}spanning-tree/{*}bpduguard/{*}enable")
+        is not None,
         channel_group=group_number,
         channel_group_mode=_text(group, "{*}mode"),
     )

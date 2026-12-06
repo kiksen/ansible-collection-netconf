@@ -4,7 +4,7 @@
   gather_facts: false
   vars:
     ap_policy_tag: default-policy-tag
-    ap_site_tag: site-branch
+    ap_site_tag: ST-Mannheim
     ap_rf_tag: rf-branch
 
   tasks:
@@ -41,7 +41,7 @@
         wireless_ap_config_policy_tag: "{{ ap_policy_tag }}"
         wireless_ap_config_site_tag: "{{ ap_site_tag }}"
         wireless_ap_config_rf_tag: "{{ ap_rf_tag }}"
-        wireless_ap_config_ap_name: ap-lobby-01
+        #wireless_ap_config_ap_name: ap-lobby-01
 
     # By name or serial number: the AP must be joined. The role fails if it is not and writes nothing.
     # - name: Configure an AP by name

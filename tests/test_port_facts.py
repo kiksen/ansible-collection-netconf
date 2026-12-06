@@ -351,3 +351,51 @@ def test_other_dhcp_snooping_config_is_not_trust() -> None:
     )
     for mode in ("trunk", "access"):
         assert _single(mode, limit)["ip_dhcp_snooping_trust"] is False
+
+
+def test_bpduguard_from_lab(ports: dict[str, dict[str, object]]) -> None:
+    """bpduguard_enable is true for an enable element and false without it."""
+    assert ports["GigabitEthernet1/0/2"]["bpduguard_enable"] is True
+    assert ports["GigabitEthernet1/0/6"]["bpduguard_enable"] is False
+
+
+def test_bpduguard_disable_is_false() -> None:
+    """An explicit bpduguard disable is reported as false."""
+    stp = (
+        '<spanning-tree xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">'
+        "<bpduguard><disable/></bpduguard></spanning-tree>"
+    )
+    enable = stp.replace("<disable/>", "<enable/>")
+    assert _single("access", stp)["bpduguard_enable"] is False
+    assert _single("access", enable)["bpduguard_enable"] is True
+
+
+def _portfast_xml(body: str) -> str:
+    """Return a spanning-tree element with the given children."""
+    return (
+        '<spanning-tree xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">'
+        f"{body}</spanning-tree>"
+    )
+
+
+def test_portfast_from_portfast_v2() -> None:
+    """portfast is true for portfast-v2 access or trunk and false otherwise."""
+    cases = {
+        "<portfast-v2><access/></portfast-v2>": True,
+        "<portfast-v2><trunk/></portfast-v2>": True,
+        "<portfast-v2><disable/></portfast-v2>": False,
+        "<portfast-v2><edge><trunk/></edge></portfast-v2>": False,
+        "<portfast-v2><network/></portfast-v2>": False,
+        "<portfast><trunk/></portfast>": False,  # deprecated container is ignored
+        "": False,
+    }
+    for body, expected in cases.items():
+        assert _single("trunk", _portfast_xml(body))["portfast"] is expected, body
+
+
+def test_vtp_from_lab_and_inline(ports: dict[str, dict[str, object]]) -> None:
+    """vtp is true only for a vtp leaf with the text true."""
+    assert ports["GigabitEthernet1/0/6"]["vtp"] is False  # leaf false
+    assert ports["GigabitEthernet1/0/2"]["vtp"] is False  # leaf missing
+    vtp = '<vtp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">true</vtp>'
+    assert _single("trunk", vtp)["vtp"] is True

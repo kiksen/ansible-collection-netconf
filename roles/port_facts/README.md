@@ -57,14 +57,17 @@ All fields are always present. A field that does not apply is `null` (or `false`
 | `lldp_transmit` | bool | `true` if the XML leaf `lldp/transmit` is `true`; `false` if it is `false` or missing. |
 | `lldp_receive` | bool | `true` if the XML leaf `lldp/receive` is `true`; `false` if it is `false` or missing. |
 | `switchport_nonegotiate` | bool | `true` if `switchport nonegotiate` is set, otherwise `false`. |
+| `vtp` | bool | `true` if the `vtp` leaf of the interface is `true` (the interface default, not shown in the CLI); `false` if it is `false` (`no vtp`) or missing. |
+| `portfast` | bool | `true` if `spanning-tree portfast-v2` is `access` or `trunk`; `false` if portfast is off or set to another mode (`disable`, `edge`, `network`). The deprecated `portfast` container is not read. |
+| `bpduguard_enable` | bool | `true` if `spanning-tree bpduguard enable` is set, `false` if it is disabled explicitly (`bpduguard disable`) or not configured. |
 | `ip_dhcp_snooping_trust` | bool | `true` if `ip dhcp snooping trust` is set, otherwise `false`. |
 | `channel_group` | int or null | Channel-group number of a member, `null` for every other port. |
 | `channel_group_mode` | str or null | Channel-group mode of a member, e.g. `active`, `passive`, `on`. |
 
 ## Example entries
 
-One entry per kind (from `xml_example/all_interfaces.xml`). Every real entry has all 18 fields. These examples leave out
-fields that are `null` or `false` and not the point of the example, e.g. `cdp_enable`, `lldp_transmit`, `lldp_receive`, `switchport_nonegotiate` and `ip_dhcp_snooping_trust`
+One entry per kind (from `xml_example/all_interfaces.xml`). Every real entry has all 21 fields. These examples leave out
+fields that are `null` or `false` and not the point of the example, e.g. `cdp_enable`, `lldp_transmit`, `lldp_receive`, `switchport_nonegotiate`, `ip_dhcp_snooping_trust` and `bpduguard_enable`
 (see the printer port below, where they are set):
 
 ```yaml

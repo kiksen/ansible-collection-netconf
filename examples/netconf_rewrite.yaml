@@ -4,7 +4,7 @@
 #
 #   uv run ansible-playbook -i examples/inventory.yaml examples/netconf_rewrite.yaml
 #
-# The roles use replace: settings the templates do not model (rep, nonegotiate on trunks,
+# The roles use replace: settings the templates do not model (rep,
 # custom storm-control values, ...) are reset to the role defaults. Unconfigured ports and
 # port-channels without a switchport mode are skipped. A second run must report changed=0.
 - name: Rewrite the running config in the standard form
@@ -81,6 +81,11 @@
             else (item.tagged_vlans + item.tagged_vlan_ranges)
               | kiksen.netconf.with_native_vlan(item.untagged_vlan) }}
         port_trunk_native_vlan: "{{ item.untagged_vlan }}"
+        port_trunk_nonegotiate: "{{ item.switchport_nonegotiate }}"
+        port_trunk_bpduguard_enable: "{{ item.bpduguard_enable }}"
+        port_trunk_portfast: "{{ item.portfast }}"
+        port_trunk_vtp: "{{ item.vtp }}"
+        port_trunk_dhcp_snooping_trust: "{{ item.ip_dhcp_snooping_trust }}"
         port_trunk_no_cdp_enable: "{{ not item.cdp_enable }}"
         port_trunk_no_lldp_transmit: "{{ not item.lldp_transmit }}"
         port_trunk_no_lldp_receive: "{{ not item.lldp_receive }}"
@@ -96,6 +101,12 @@
         port_access_interface: "{{ item.interface }}"
         port_access_vlan: "{{ item.untagged_vlan | default(1, true) }}"
         port_access_voice_vlan: "{{ item.voice_vlan }}"
+        port_access_bpduguard_enable: "{{ item.bpduguard_enable }}"
+        port_access_portfast: "{{ item.portfast }}"
+        port_access_vtp: "{{ item.vtp }}"
+        port_access_service_policy_out: QUEUE-OUT # the policy-map written above
+        port_access_nonegotiate: "{{ item.switchport_nonegotiate }}"
+        port_access_dhcp_snooping_trust: "{{ item.ip_dhcp_snooping_trust }}"
         port_access_description: "{{ item.description | default(item.interface, true) }}"
         port_access_no_cdp_enable: "{{ not item.cdp_enable }}"
         port_access_no_lldp_transmit: "{{ not item.lldp_transmit }}"

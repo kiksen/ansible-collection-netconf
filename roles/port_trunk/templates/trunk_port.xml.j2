@@ -1,6 +1,6 @@
 {% set port_trunk_if_type = port_trunk_interface | kiksen.netconf.interface_part('type') %}
 {% set port_trunk_if_id = port_trunk_interface | kiksen.netconf.interface_part('id') %}
-{% if port_trunk_rep %}
+{% if port_trunk_flexlink_plus %}
 {% set port_trunk_rep_segment = port_trunk_interface | kiksen.netconf.rep_segment %}
 {% endif %}
 <config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0">
@@ -41,7 +41,7 @@
             </trunk>
           </switchport>
         </switchport-config>
-{% if port_trunk_rep %}
+{% if port_trunk_flexlink_plus %}
         <rep xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-rep">
           <segment>
             <id>
@@ -80,6 +80,7 @@
             </level>
           </multicast>
         </storm-control>
+{% if port_trunk_dhcp_snooping_trust %}
         <ip>
           <dhcp>
             <snooping xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-dhcp">
@@ -87,6 +88,7 @@
             </snooping>
           </dhcp>
         </ip>
+{% endif %}
 {% if port_trunk_no_cdp_enable %}
         <cdp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-cdp">
           <enable>false</enable>
@@ -105,7 +107,21 @@
         <!-- <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
           <output>{{ port_trunk_service_policy_out }}</output>
         </service-policy> -->
-        <vtp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">false</vtp>
+{% if port_trunk_bpduguard_enable or port_trunk_portfast %}
+        <spanning-tree xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">
+{% if port_trunk_bpduguard_enable %}
+          <bpduguard>
+            <enable/>
+          </bpduguard>
+{% endif %}
+{% if port_trunk_portfast %}
+          <portfast-v2>
+            <trunk/>
+          </portfast-v2>
+{% endif %}
+        </spanning-tree>
+{% endif %}
+        <vtp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">{{ 'true' if port_trunk_vtp else 'false' }}</vtp>
       </{{ port_trunk_if_type }}>
     </interface>
   </native>

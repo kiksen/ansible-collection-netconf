@@ -22,7 +22,9 @@
             <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
               <access/>
             </mode>
+{% if port_access_nonegotiate %}
             <nonegotiate xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch"/>
+{% endif %}
 {% if port_access_voice_vlan is not none %}
             <voice xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
               <vlan>
@@ -53,6 +55,15 @@
             </level>
           </multicast>
         </storm-control>
+{% if port_access_dhcp_snooping_trust %}
+        <ip>
+          <dhcp>
+            <snooping xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-dhcp">
+              <trust/>
+            </snooping>
+          </dhcp>
+        </ip>
+{% endif %}
 {% if port_access_no_cdp_enable %}
         <cdp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-cdp">
           <enable>false</enable>
@@ -68,18 +79,24 @@
 {% endif %}
         </lldp>
 {% endif %}
+{% if port_access_service_policy_out %}
         <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
           <output>{{ port_access_service_policy_out }}</output>
         </service-policy>
+{% endif  %}
         <spanning-tree xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">
+{% if port_access_bpduguard_enable %}
           <bpduguard>
             <enable/>
           </bpduguard>
+{% endif %}
+{% if port_access_portfast %}
           <portfast-v2>
             <access/>
           </portfast-v2>
-          <portfast/>
+{% endif %}
         </spanning-tree>
+        <vtp xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">{{ 'true' if port_access_vtp else 'false' }}</vtp>
       </{{ port_access_if_type }}>
     </interface>
   </native>

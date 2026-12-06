@@ -11,7 +11,9 @@ argument_specs:
         type: int
         required: false
         default: 3
-        description: Seconds the port stays shut down before it is brought up again.
+        description: >-
+          Seconds the port stays shut down before it is brought up again. Null means no pause: the port is
+          brought up right away.
       port_reset_capabilities:
         type: list
         elements: str

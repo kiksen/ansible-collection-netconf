@@ -4,7 +4,7 @@ repos:
     hooks:
       - id: ansible-lint
         name: ansible-lint
-        entry: uv run ansible-lint --fix
+        entry: uv run ansible-lint --fix=all
         language: system
         pass_filenames: false
 #        files: \.(ya?ml)$

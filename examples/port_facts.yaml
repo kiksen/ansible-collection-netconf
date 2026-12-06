@@ -11,7 +11,8 @@
 
   tasks:
 
-    - ansible.builtin.include_role:
+    - name: Run port facts
+      ansible.builtin.include_role:
         name: kiksen.netconf.port_facts
 
 # port_facts_all (list of dict): every interface; fields are listed below.
@@ -21,5 +22,6 @@
 # port_facts_channel (list of dict): entries of kind channel (Port-channel interfaces).
 # port_facts_unconfigured (list of dict): entries of kind unconfigured (no switchport mode, no channel-group).
 
-    - ansible.builtin.debug:
+    - name: Output interfaces
+      ansible.builtin.debug:
         msg: "{{ port_facts_trunk }}"

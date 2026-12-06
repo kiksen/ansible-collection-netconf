@@ -13,9 +13,11 @@
   until: port_reset_down_result is not failed or 'locked' not in (port_reset_down_result.msg | default(''))
 
 # The link must stay down long enough for the connected device to notice it.
+# With port_reset_delay null there is no pause and the port is brought up right away.
 - name: "Keep the port down for the configured delay on {{ port_reset_interface }}"
   ansible.builtin.pause:
     seconds: "{{ port_reset_delay }}"
+  when: port_reset_delay is not none
 
 - name: "Bring the port up with edit-config (merge) on {{ port_reset_interface }}"
   ansible.netcommon.netconf_config:
